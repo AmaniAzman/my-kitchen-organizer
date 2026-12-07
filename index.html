@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>My Kitchen — Kitchen &amp; Pantry Digital Organizer</title>
+<title>My Kitchen â€” Kitchen &amp; Pantry Digital Organizer</title>
 <style>
   :root {
     --wood-dark:   #5b3a24;
@@ -136,6 +136,87 @@
     color:var(--wood-dark);text-shadow:none;}
   .lang-toggle span:not(.active):hover{background:rgba(255,255,255,.12);}
 
+  /* ================= NOTIFICATION BELL + BLURRED OVERLAY ================= */
+  .btn-bell{
+    display:inline-flex;align-items:center;gap:8px;position:relative;
+    background:linear-gradient(180deg,#e3b269,#c9963f);
+    color:var(--wood-dark);font-weight:bold;font-size:.92rem;
+    border:2px solid rgba(255,250,240,.45);border-radius:999px;
+    padding:9px 22px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.3), inset 0 -4px 6px rgba(0,0,0,.2);
+    transition:transform .15s,filter .15s;
+  }
+  .btn-bell:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .btn-bell .bell-count{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:#b03030;color:#fff;font-size:.78rem;font-weight:bold;
+    box-shadow:0 2px 5px rgba(0,0,0,.35);
+  }
+  .btn-bell .bell-count:empty{display:none;}
+  /* full-screen blur layer â€” sits above the SVG (z-index 60, modal overlay is 100) */
+  .notif-blur{
+    position:fixed;inset:0;z-index:60;
+    background:rgba(23,17,11,.45);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .notif-blur.open{opacity:1;pointer-events:auto;}
+  /* the focused notification card, centered */
+  .notif-card{
+    width:min(560px,92vw);max-height:80vh;display:flex;flex-direction:column;
+    background:var(--white-soft);
+    border:4px solid var(--wood-mid);border-radius:20px;
+    box-shadow:0 22px 60px rgba(0,0,0,.6), inset 0 0 0 2px var(--golden);
+    overflow:hidden;
+    transform:scale(.92);transition:transform .25s;
+  }
+  .notif-blur.open .notif-card{transform:scale(1);}
+  .notif-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 18px;color:var(--white-soft);
+    background:linear-gradient(180deg,#c9963f,#a9714b);
+    border-bottom:3px solid var(--golden);
+  }
+  .notif-head h2{font-size:1.1rem;letter-spacing:.4px;text-shadow:0 2px 2px rgba(0,0,0,.4);}
+  .notif-body{padding:14px 18px;overflow-y:auto;}
+  .notif-group-head{
+    display:flex;align-items:center;gap:8px;
+    font-size:.9rem;font-weight:bold;color:var(--wood-dark);
+    border-bottom:2px dashed var(--wood-light);padding-bottom:5px;margin:14px 0 8px;
+  }
+  .notif-group-head:first-child{margin-top:0;}
+  .notif-item{
+    display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:7px;
+    border-radius:10px;background:var(--cream);border:2px solid var(--wood-light);
+  }
+  .notif-item.ni-expired{background:#fee2e2;border-color:#dc2626;}
+  .notif-item.ni-soon{background:#fef3c7;border-color:#d97706;}
+  .notif-item .ni-icon{font-size:1.15rem;flex:0 0 auto;}
+  .notif-item .ni-name{flex:1;font-weight:bold;min-width:0;}
+  .notif-item .ni-name .ni-when{display:block;font-size:.74rem;font-weight:normal;}
+  .notif-item.ni-expired .ni-when{color:#b03030;font-weight:bold;}
+  .notif-item.ni-soon .ni-when{color:#b45309;font-weight:bold;}
+  .notif-item .ni-days{
+    flex:0 0 auto;font-size:.72rem;font-weight:bold;border-radius:999px;padding:3px 10px;color:#fff;
+  }
+  .notif-item.ni-expired .ni-days{background:#b03030;}
+  .notif-item.ni-soon .ni-days{background:#d97706;}
+  .notif-empty{color:#8a7a62;font-style:italic;font-size:.9rem;padding:8px 2px;}
+  .notif-foot{
+    padding:10px 18px;border-top:2px solid var(--wood-light);
+    display:flex;justify-content:flex-end;
+  }
+  /* gentle shake animation on the bell when there are warnings */
+  @keyframes bell-ring{
+    0%,100%{transform:rotate(0);}
+    20%{transform:rotate(14deg);}40%{transform:rotate(-12deg);}
+    60%{transform:rotate(8deg);}80%{transform:rotate(-6deg);}
+  }
+  .btn-bell.has-warn .bell-icon{display:inline-block;animation:bell-ring 1.2s ease-in-out infinite;}
+
   /* ================= SCENE ================= */
   .scene-wrap{
     padding:0;overflow:hidden;
@@ -143,6 +224,7 @@
   }
   .scene{display:block;width:100%;height:auto;}
 
+  #tabletop-rack{cursor:pointer;}
   .interactive{cursor:pointer;transition:filter .18s;transform-box:fill-box;transform-origin:center;}
   .interactive:hover{filter:drop-shadow(0 8px 12px rgba(20,12,6,.55)) brightness(1.06);}
   .hover-badge{opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s;
@@ -191,6 +273,22 @@
   .item-row .item-name{flex:1;font-weight:bold;min-width:0;}
   .item-row .item-name .expiry{display:block;font-size:.72rem;font-weight:normal;color:#7a6a52;}
   .item-row .item-name .expiry.expired{color:#b03030;font-weight:bold;}
+  .item-row .item-name .expiry.exp-soon{color:#b45309;font-weight:bold;}
+  /* 7-day expiry warning rows: amber tint (soon) / red tint (expired) */
+  .item-row.row-exp-soon{background:#fef3c7;border-color:#d97706;}
+  .item-row.row-expired{background:#fee2e2;border-color:#dc2626;}
+  /* âš ï¸ expiry warning banner on the kitchen scene */
+  .expiry-warn-banner{
+    margin:10px 26px 0;padding:10px 16px;border-radius:12px;
+    background:#fef3c7;border:2px solid #d97706;color:#7c2d12;
+    font-weight:bold;font-size:.9rem;cursor:pointer;
+    box-shadow:0 4px 12px rgba(146,64,14,.25);
+  }
+  .expiry-warn-banner:hover{filter:brightness(1.03);}
+  .expiry-warn-banner .warn-count{
+    display:inline-block;background:#d97706;color:#fff;border-radius:999px;
+    padding:1px 9px;margin-right:8px;font-size:.85rem;
+  }
   .qty-ctrl{display:flex;align-items:center;gap:6px;}
   .qty-ctrl button{
     width:26px;height:26px;border-radius:8px;border:2px solid var(--wood-mid);
@@ -255,6 +353,16 @@
   </div>
 
   <div class="header-actions">
+    <button class="btn-bell" id="btn-bell" title="Expiry notifications">
+      <span class="bell-icon">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5b3a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+      </span>
+      <span data-i18n="notifications">Notifications</span>
+      <span class="bell-count" id="bell-count"></span>
+    </button>
     <button class="btn-recipes">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round">
         <path d="M7 3v5a2.5 2.5 0 0 1-2 2.45V21"/><path d="M9 3v5"/><path d="M5 3v5"/>
@@ -314,6 +422,13 @@
   </linearGradient>
   <linearGradient id="skyOut" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#bfe0cf"/><stop offset=".6" stop-color="#d8ecd8"/><stop offset="1" stop-color="#f0ecca"/>
+  </linearGradient>
+  <!-- time-of-day skies (picked by JS from the real clock) -->
+  <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a5a9e"/><stop offset=".45" stop-color="#e88a5a"/><stop offset=".8" stop-color="#f4c06a"/><stop offset="1" stop-color="#f7e3a8"/>
+  </linearGradient>
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#141c33"/><stop offset=".6" stop-color="#1e2a4a"/><stop offset="1" stop-color="#2c3a5e"/>
   </linearGradient>
   <linearGradient id="tileBacksplash" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#f4ead2"/><stop offset="1" stop-color="#e2d1ac"/>
@@ -391,16 +506,6 @@
 <!-- crown molding shadow cast on wall -->
 <rect x="0" y="62" width="1440" height="20" fill="#5b3a24" opacity=".10" filter="url(#soft2)"/>
 
-<!-- ceiling lamp (center, hanging) -->
-<g>
-  <line x1="720" y1="0" x2="720" y2="86" stroke="#3d2b1c" stroke-width="4"/>
-  <path d="M668 132 q52 -66 104 0 q-52 26 -104 0z" fill="#5b3a24"/>
-  <path d="M676 128 q44 -54 88 0" fill="none" stroke="#e3b269" stroke-width="3" opacity=".8"/>
-  <ellipse cx="720" cy="138" rx="44" ry="8" fill="#ffe9b0"/>
-  <ellipse cx="720" cy="150" rx="34" ry="6" fill="#ffd77a"/>
-  <ellipse cx="720" cy="165" rx="90" ry="22" fill="url(#lampGlow)"/>
-</g>
-
 <!-- ================= LEFT WALL: LOUVRE WINDOW (true 3D reveal, high on the wall) ================= -->
 <g class="interactive" id="zone-window" transform="translate(0,-260)">
   <!-- soft wall shadow around the opening -->
@@ -419,7 +524,19 @@
   <rect x="74" y="406" width="176" height="172" rx="4" fill="#4a2e1c"/>
 
   <!-- opening to outside (deepest plane) -->
-  <rect x="80" y="412" width="164" height="160" rx="4" fill="url(#skyOut)"/>
+  <rect id="window-sky" x="80" y="412" width="164" height="160" rx="4" fill="url(#skyOut)"/>
+
+  <!-- night view: moon + stars (shown by JS between 19:00-06:00) -->
+  <g id="window-night" opacity="0">
+    <circle cx="212" cy="446" r="16" fill="#f4ecd0"/>
+    <circle cx="206" cy="441" r="13" fill="#1e2a4a" opacity=".92"/>
+    <g fill="#f4ecd0">
+      <circle cx="102" cy="436" r="1.6"/><circle cx="122" cy="452" r="1.3"/>
+      <circle cx="146" cy="430" r="1.6"/><circle cx="168" cy="448" r="1.2"/>
+      <circle cx="186" cy="428" r="1.4"/><circle cx="108" cy="470" r="1.2"/>
+      <circle cx="140" cy="468" r="1.3"/><circle cx="198" cy="470" r="1.5"/>
+    </g>
+  </g>
 
   <!-- reveal edge highlights: top face catches light, side faces darker -->
   <path d="M80 412 L74 406 L250 406 L244 412 Z" fill="#c98f56" opacity=".9"/>
@@ -479,8 +596,97 @@
   <ellipse cx="165" cy="640" rx="160" ry="20" fill="#fff7d6" opacity=".15" filter="url(#soft2)"/>
 </g>
 
+<!-- ================= LEFT: PLATE RACK BELOW THE WINDOW (extends to the floor) ================= -->
+<g id="plate-rack">
+  <!-- soft wall shadow -->
+  <rect x="44" y="480" width="238" height="322" rx="14" fill="#2b1a0e" opacity=".32" filter="url(#soft2)"/>
+  <!-- back panel -->
+  <rect x="40" y="470" width="236" height="326" rx="12" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="4"/>
+  <rect x="48" y="478" width="220" height="310" rx="8" fill="#6d452a" opacity=".55"/>
+  <path d="M52 482 h212" stroke="#e0b479" stroke-width="2" opacity=".5"/>
+  <!-- top trim -->
+  <rect x="34" y="460" width="248" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+
+  <!-- tier 1: plates standing in grooves -->
+  <g stroke="#4a2e1c" stroke-width="2.5">
+    <circle cx="82"  cy="532" r="21" fill="#f6ecd9"/>
+    <circle cx="82"  cy="532" r="13" fill="#fffaf0" stroke="#c9b68c" stroke-width="1.6"/>
+    <circle cx="130" cy="532" r="21" fill="#a8cbb0"/>
+    <circle cx="130" cy="532" r="13" fill="#c6ddc9" stroke="#7fae8c" stroke-width="1.6"/>
+    <circle cx="178" cy="532" r="21" fill="#f2d8c0"/>
+    <circle cx="178" cy="532" r="13" fill="#fae9d8" stroke="#c98f56" stroke-width="1.6"/>
+    <circle cx="226" cy="532" r="21" fill="#f5d76e"/>
+    <circle cx="226" cy="532" r="13" fill="#faeec0" stroke="#c9a83a" stroke-width="1.6"/>
+  </g>
+  <!-- plate shine -->
+  <g stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round" fill="none">
+    <path d="M74 522 q6 -8 14 -8"/><path d="M122 522 q6 -8 14 -8"/>
+    <path d="M170 522 q6 -8 14 -8"/><path d="M218 522 q6 -8 14 -8"/>
+  </g>
+  <!-- tier 1 shelf board + groove lips -->
+  <rect x="36" y="552" width="244" height="12" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="36" y="562" width="244" height="4" rx="2" fill="#4a2e1c" opacity=".45"/>
+  <rect x="58" y="544" width="4" height="9" fill="#5b3a24"/>
+  <rect x="106" y="544" width="4" height="9" fill="#5b3a24"/>
+  <rect x="154" y="544" width="4" height="9" fill="#5b3a24"/>
+  <rect x="202" y="544" width="4" height="9" fill="#5b3a24"/>
+  <rect x="250" y="544" width="4" height="9" fill="#5b3a24"/>
+
+  <!-- tier 2: stacked bowls + cups + teapot -->
+  <g stroke="#4a2e1c" stroke-width="2.5">
+    <!-- stacked bowls -->
+    <path d="M64 604 a22 12 0 0 0 44 0 z" fill="#c96f4a"/>
+    <path d="M68 596 a18 10 0 0 0 36 0 z" fill="#d98a63"/>
+    <path d="M72 589 a14 8 0 0 0 28 0 z" fill="#e3a67f"/>
+    <!-- cups with handles -->
+    <path d="M138 604 v-14 q0 -5 5 -5 h20 q5 0 5 5 v14 z" fill="#a8cbb0"/>
+    <path d="M168 596 q10 0 10 6 q0 6 -10 5" fill="none" stroke-width="2.5"/>
+    <path d="M198 604 v-14 q0 -5 5 -5 h20 q5 0 5 5 v14 z" fill="#f5d76e"/>
+    <path d="M228 596 q10 0 10 6 q0 6 -10 5" fill="none" stroke-width="2.5"/>
+    <!-- small teapot -->
+    <path d="M258 604 q-12 0 -12 -11 q0 -10 12 -10 q13 0 13 10 q0 11 -13 11z" fill="#e0aa5a"/>
+    <path d="M258 583 q-2 -7 3 -11" fill="none" stroke-width="2.2"/>
+    <path d="M269 592 q8 -2 8 5 q0 6 -8 5" fill="none" stroke-width="2.2"/>
+  </g>
+  <!-- tier 2 shelf board -->
+  <rect x="36" y="604" width="244" height="12" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="36" y="614" width="244" height="4" rx="2" fill="#4a2e1c" opacity=".45"/>
+
+  <!-- tier 3: glass storage jars + mortar -->
+  <g stroke="#4a2e1c" stroke-width="2.5">
+    <path d="M58 750 v-52 q0 -6 6 -6 h26 q6 0 6 6 v52 z" fill="#e0a83c"/>
+    <rect x="56" y="686" width="40" height="9" rx="4" fill="#8a5a35"/>
+    <path d="M112 750 v-44 q0 -6 6 -6 h24 q6 0 6 6 v44 z" fill="#c0392b"/>
+    <rect x="110" y="694" width="38" height="9" rx="4" fill="#8a5a35"/>
+    <path d="M164 750 v-56 q0 -6 6 -6 h28 q6 0 6 6 v56 z" fill="#e3d9c2"/>
+    <rect x="162" y="682" width="42" height="9" rx="4" fill="#8a5a35"/>
+    <!-- mortar & pestle -->
+    <path d="M226 750 q-12 -2 -12 -16 q0 -8 14 -8 q14 0 14 8 q0 14 -12 16 z" fill="#8a8178"/>
+    <path d="M230 722 l14 -22" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- small wooden bowl -->
+    <path d="M262 750 a14 8 0 0 0 28 0 z" fill="#a9714b"/>
+  </g>
+  <!-- jar glass shine -->
+  <g stroke="#fff" stroke-width="2.6" opacity=".5" stroke-linecap="round">
+    <line x1="66" y1="700" x2="66" y2="742"/><line x1="120" y1="706" x2="120" y2="742"/>
+    <line x1="172" y1="698" x2="172" y2="742"/>
+  </g>
+  <!-- tier 3 shelf board -->
+  <rect x="36" y="750" width="244" height="12" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="36" y="760" width="244" height="4" rx="2" fill="#4a2e1c" opacity=".45"/>
+
+  <!-- bottom kick board reaching the floor -->
+  <rect x="40" y="774" width="236" height="26" fill="#4a2e1c"/>
+  <rect x="34" y="774" width="248" height="12" rx="5" fill="#8a5a35" stroke="#4a2e1c" stroke-width="3"/>
+  <!-- side supports -->
+  <rect x="34" y="470" width="10" height="330" rx="4" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.5"/>
+  <rect x="272" y="470" width="10" height="330" rx="4" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.5"/>
+  <!-- floor shadow -->
+  <ellipse cx="159" cy="802" rx="140" ry="8" fill="#1c120a" opacity=".45" filter="url(#soft)"/>
+</g>
+
 <!-- ================= LEFT: SPICE RACK (2 tiers) ================= -->
-<g class="interactive" id="zone-spice-rack" transform="translate(170,-310)">
+<g class="interactive" id="zone-spice-rack" transform="translate(175,-310)">
   <text id="spice-rack-label" x="238" y="418" font-size="15" font-weight="bold" fill="#6b4a2e" text-anchor="middle" opacity=".85">Spice Rack</text>
 
   <!-- tier 1 board -->
@@ -551,7 +757,7 @@
 </g>
 
 <!-- ================= LEFT: CHALKBOARD ================= -->
-<g class="interactive" id="zone-chalkboard" transform="translate(180,-286)">
+<g class="interactive" id="zone-chalkboard" transform="translate(175,-350) scale(0.8)">
   <rect x="148" y="668" width="216" height="156" rx="10" fill="#5b3a24" opacity=".3" filter="url(#soft)"/>
   <rect x="136" y="656" width="216" height="156" rx="10" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="6"/>
   <rect x="148" y="668" width="192" height="132" rx="5" fill="#2e4436"/>
@@ -564,12 +770,8 @@
   <text id="menu-title" x="244" y="694" font-size="17" font-weight="bold" fill="#f2ecd2" text-anchor="middle"
     font-family="'Comic Sans MS','Segoe Print',cursive" opacity=".92">Today's Menu</text>
   <line x1="162" y1="702" x2="326" y2="702" stroke="#f2ecd2" stroke-width="1.5" stroke-dasharray="5 5" opacity=".5"/>
-  <g font-family="'Comic Sans MS','Segoe Print',cursive" fill="#f2ecd2">
-    <text x="168" y="724" font-size="14" opacity=".9">• Nasi Lemak</text>
-    <text x="168" y="748" font-size="14" opacity=".9">• Ayam Goreng</text>
-    <text x="168" y="772" font-size="14" opacity=".9">• Sayur Sup</text>
-    <text x="168" y="792" font-size="11" fill="#bcd9c4">(teh ais!)</text>
-  </g>
+  <!-- menu lines are generated by renderMenuBoard() from the editable menu state -->
+  <g id="menu-items" font-family="'Comic Sans MS','Segoe Print',cursive" fill="#f2ecd2"></g>
   <!-- chalk ledge -->
   <rect x="140" y="808" width="208" height="10" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="176" y="800" width="26" height="7" rx="2" fill="#f2ecd2" transform="rotate(-6 189 803)"/>
@@ -582,76 +784,14 @@
 <rect x="530" y="360" width="700" height="6" fill="#8a5a35"/>
 <rect x="530" y="482" width="700" height="6" fill="#5b3a24" opacity=".45"/>
 
-<!-- ================= CENTER: FLOATING PILL ================= -->
-<g class="interactive" id="zone-custom-cabinets">
-  <rect x="775" y="152" width="232" height="46" rx="23" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="3"/>
-  <rect x="775" y="152" width="232" height="46" rx="23" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".7"/>
-  <rect x="779" y="156" width="224" height="18" rx="9" fill="#ffffff" opacity=".5"/>
-  <text id="custom-cab-text" x="891" y="181" font-size="17" font-weight="bold" fill="#5b3a24" text-anchor="middle">☰&#160; Custom Cabinets</text>
-</g>
-
 <!-- ================= CENTER: HANGING CABINETS ================= -->
 <g id="hanging-cabinets">
   <!-- hood/shelf above cabinets -->
   <rect x="548" y="96" width="672" height="14" rx="6" fill="#6d452a" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="548" y="106" width="672" height="6" fill="#4a2e1c" opacity=".5"/>
 
-  <!-- CABINET 1 -->
-  <g class="interactive" id="zone-cabinet-1">
-    <rect x="566" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
-    <rect x="556" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
-    <rect x="572" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="582" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="582" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
-    <!-- bevel highlight -->
-    <path d="M574 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
-    <!-- handle -->
-    <rect x="630" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <circle cx="744" cy="140" r="18" fill="url(#cabDoor)" stroke="#fffaf0" stroke-width="3"/>
-    <circle cx="744" cy="140" r="18" fill="#c96f4a"/>
-    <circle cx="740" cy="136" r="5" fill="#fff" opacity=".35"/>
-    <text id="badge-count-cabinet1" x="744" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">2</text>
-    <g class="hover-badge">
-      <rect x="600" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-      <text id="badge-cabinet1" x="660" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 1 · 2 items</text>
-    </g>
-  </g>
-
-  <!-- CABINET 2 -->
-  <g class="interactive" id="zone-cabinet-2">
-    <rect x="786" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
-    <rect x="776" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
-    <rect x="792" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="802" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="802" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
-    <path d="M794 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
-    <rect x="850" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <circle cx="964" cy="140" r="18" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
-    <circle cx="960" cy="136" r="5" fill="#fff" opacity=".35"/>
-    <text id="badge-count-cabinet2" x="964" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">4</text>
-    <g class="hover-badge">
-      <rect x="820" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-      <text id="badge-cabinet2" x="880" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 2 · 4 items</text>
-    </g>
-  </g>
-
-  <!-- CABINET 3 -->
-  <g class="interactive" id="zone-cabinet-3">
-    <rect x="1006" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
-    <rect x="996" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
-    <rect x="1012" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="1022" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="1022" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
-    <path d="M1014 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
-    <rect x="1070" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <circle cx="1184" cy="140" r="18" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
-    <circle cx="1180" cy="136" r="5" fill="#fff" opacity=".35"/>
-    <text id="badge-count-cabinet3" x="1184" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">1</text>
-    <g class="hover-badge">
-      <rect x="1040" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-      <text id="badge-cabinet3" x="1100" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 3 · 1 item</text>
-    </g>
-  </g>
+  <!-- upper cabinets are generated by renderCabinets() based on user count -->
+  <g id="upper-cabs"></g>
 
   <!-- open shelf between hanging cabinets and counter: 2 small jars + bowl -->
   <rect x="548" y="336" width="672" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
@@ -674,105 +814,75 @@
   <!-- cabinet body -->
   <rect x="536" y="520" width="696" height="312" rx="12" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
   <path d="M542 528 h684" stroke="#e0b479" stroke-width="2" opacity=".6"/>
-  <!-- drawers strip on top of doors -->
-  <g stroke="#4a2e1c" stroke-width="3">
-    <rect x="554" y="534" width="216" height="46" rx="8" fill="url(#cabDoor)"/>
-    <rect x="786" y="534" width="216" height="46" rx="8" fill="url(#cabDoor)"/>
-    <rect x="1018" y="534" width="196" height="46" rx="8" fill="url(#cabDoor)"/>
-    <rect x="612" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
-    <rect x="844" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
-    <rect x="1066" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
-  </g>
-  <!-- 3 rattan mesh doors -->
-  <g class="interactive" id="zone-lower-doors">
-    <rect x="554" y="594" width="216" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="566" y="606" width="192" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="566" y="606" width="192" height="198" rx="7" fill="#3d2716" opacity=".14"/>
-    <rect x="786" y="594" width="216" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="798" y="606" width="192" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="798" y="606" width="192" height="198" rx="7" fill="#3d2716" opacity=".14"/>
-    <rect x="1018" y="594" width="196" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-    <rect x="1030" y="606" width="172" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-    <rect x="1030" y="606" width="172" height="198" rx="7" fill="#3d2716" opacity=".14"/>
-    <rect x="622" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <rect x="854" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <rect x="1064" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <g class="hover-badge">
-      <rect x="780" y="822" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-  <text id="lower-badge-text" x="890" y="842" font-size="13" fill="#f6ecd9" text-anchor="middle">Lower Cabinets · dry storage</text>
-    </g>
-  </g>
+  <!-- drawers strip on top of doors (drawers are generated by renderCabinets()) -->
+  <g id="lower-drawers"></g>
+  <!-- 3 rattan mesh doors (lower cabinets are generated by renderCabinets()) -->
+  <g id="lower-cabs"></g>
   <!-- kick board + floor shadow -->
   <rect x="548" y="832" width="672" height="16" fill="#4a2e1c"/>
   <ellipse cx="890" cy="856" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 
-  <!-- ============ TABLE TOP ITEMS ============ -->
-  <text id="tabletop-note" x="890" y="428" font-size="14" font-style="italic" fill="#6b4a2e" text-anchor="middle" opacity=".9">
-    Table top — room temperature items (bread, fruits)
-  </text>
+  <!-- ============ TABLE TOP ============ -->
+  <!-- small wall-mounted box rack (1 layer) above table top:
+       each box has its own food class (fruits / biscuits / others),
+       items are arranged by renderTabletopRack() -->
+  <g class="interactive" id="tabletop-rack" transform="translate(890 0)">
+    <ellipse cx="0" cy="488" rx="150" ry="9" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <!-- shelf board mounted on the wall -->
+    <rect x="-138" y="478" width="276" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="-138" y="488" width="276" height="5" rx="2" fill="#4a2e1c" opacity=".4"/>
+    <!-- box dividers -->
+    <rect x="-46" y="430" width="7" height="50" fill="#6d452a" stroke="#4a2e1c" stroke-width="2"/>
+    <rect x="39" y="430" width="7" height="50" fill="#6d452a" stroke="#4a2e1c" stroke-width="2"/>
+    <!-- items are generated by renderTabletopRack() -->
+    <g id="tabletop-rack-items"></g>
+  </g>
 
-  <!-- big onion -->
-  <g class="interactive">
-    <ellipse cx="602" cy="470" rx="9" ry="4" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
-    <ellipse cx="602" cy="468" rx="28" ry="26" fill="#e0aa5a" stroke="#4a2e1c" stroke-width="3.5"/>
-    <path d="M602 444 q-3 -14 0 -22" stroke="#4a2e1c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <path d="M588 450 q-5 20 2 40 M602 444 v42 M616 450 q5 20 -2 40" stroke="#b57c3c" stroke-width="2.2" fill="none"/>
-    <ellipse cx="594" cy="458" rx="9" ry="12" fill="#fff" opacity=".28"/>
-  </g>
-  <!-- garlic bulbs -->
-  <g class="interactive">
-    <ellipse cx="664" cy="474" rx="17" ry="19" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3.2"/>
-    <path d="M664 457 q-2 -10 0 -17" stroke="#4a2e1c" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M656 462 q-3 14 1 28 M664 457 v32 M672 462 q3 14 -1 28" stroke="#cbbfa2" stroke-width="1.8" fill="none"/>
-    <ellipse cx="694" cy="476" rx="14" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3.2"/>
-    <ellipse cx="660" cy="468" rx="6" ry="9" fill="#fff" opacity=".4"/>
-  </g>
-  <!-- chili container -->
-  <g class="interactive">
-    <ellipse cx="748" cy="472" rx="8" ry="3" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
-    <path d="M722 436 h56 l-6 40 q0 4 -6 4 h-32 q-6 0 -6 -4 z" fill="#8fbf9c" stroke="#4a2e1c" stroke-width="3.2"/>
-    <path d="M722 436 h56 l-2 8 h-52z" fill="#7fae8c"/>
-    <path d="M738 434 q6 -16 16 -12 q-3 12 -16 12z" fill="#c0392b" stroke="#4a2e1c" stroke-width="2.2"/>
-    <path d="M758 434 q9 -13 18 -9 q-5 11 -18 9z" fill="#e74c3c" stroke="#4a2e1c" stroke-width="2.2"/>
-    <rect x="728" y="446" width="14" height="22" rx="4" fill="#fff" opacity=".3"/>
-  </g>
-  <!-- nyiru winnowing basket with crackers -->
-  <g class="interactive">
-    <ellipse cx="876" cy="470" rx="46" ry="20" fill="#d9b06a" stroke="#4a2e1c" stroke-width="3.5"/>
-    <ellipse cx="876" cy="466" rx="38" ry="14" fill="#c98f56"/>
-    <ellipse cx="876" cy="464" rx="30" ry="10" fill="#e3c07e"/>
-    <path d="M846 468 q30 12 60 0" stroke="#a9714b" stroke-width="3" fill="none"/>
-    <g stroke="#4a2e1c" stroke-width="1.6">
-      <path d="M836 462 h18 M856 460 h16 M876 461 h18 M896 462 h16" opacity=".5"/>
+  <!-- ============ UTENSIL DRAWER (below the table top rack) ============
+       stores cutlery: spoon, fork, knife, chopsticks, etc.
+       items are generated by renderUtensilDrawer() -->
+  <g class="interactive" id="utensil-drawer" transform="translate(890 0)">
+    <ellipse cx="0" cy="593" rx="340" ry="9" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <!-- slim full-width drawer under the table top rack, same width as the
+         lower cabinet band (x 554..1214) and same style as its drawer strip -->
+    <rect x="-336" y="529" width="660" height="62" rx="10" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="4"/>
+    <!-- long drawer front -->
+    <rect x="-332" y="535" width="652" height="46" rx="8" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="3"/>
+    <!-- cutlery silhouettes (renderUtensilDrawer) -->
+    <g id="utensil-drawer-items"></g>
+    <!-- chrome handle, same as the lower-cabinet drawers -->
+    <rect x="-50" y="553" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
+    <rect x="-46" y="555" width="92" height="3" rx="1.5" fill="#fff" opacity=".5"/>
+    <!-- count badge -->
+    <circle cx="296" cy="543" r="16" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
+    <circle cx="291" cy="539" r="4.5" fill="#fff" opacity=".35"/>
+    <text id="badge-count-utensils" x="296" y="549" font-size="14" font-weight="bold" fill="#fffaf0" text-anchor="middle">0</text>
+    <g class="hover-badge">
+      <rect x="-70" y="597" width="140" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+      <text id="badge-utensils" x="0" y="617" font-size="13" fill="#f6ecd9" text-anchor="middle"></text>
     </g>
-    <!-- biscuit circles -->
-    <circle cx="864" cy="460" r="6" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
-    <circle cx="882" cy="463" r="6" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
-    <circle cx="872" cy="468" r="5" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
   </g>
-  <!-- blue container with lid -->
-  <g class="interactive">
-    <ellipse cx="976" cy="472" rx="9" ry="3.4" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
-    <rect x="942" y="440" width="68" height="40" rx="9" fill="#7fa8b8" stroke="#4a2e1c" stroke-width="3.2"/>
-    <rect x="948" y="432" width="56" height="13" rx="6" fill="#5e8ba0" stroke="#4a2e1c" stroke-width="3"/>
-    <rect x="950" y="444" width="20" height="26" rx="5" fill="#fff" opacity=".3"/>
-    <rect x="942" y="466" width="68" height="10" rx="4" fill="#5e8ba0" opacity=".5"/>
-  </g>
-  <!-- small loaf of bread -->
-  <g class="interactive">
-    <ellipse cx="1054" cy="470" rx="10" ry="3.6" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
-    <path d="M1024 468 q0 -22 30 -22 q30 0 30 22 l0 4 -60 0z" fill="#c98f56" stroke="#4a2e1c" stroke-width="3.2"/>
-    <path d="M1032 456 q10 -8 22 -6 M1046 448 q10 -2 18 4" stroke="#8a5a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <path d="M1024 468 q30 8 60 0" stroke="#e3b269" stroke-width="2.4" fill="none"/>
-  </g>
-  <!-- apples -->
-  <g class="interactive">
-    <circle cx="1116" cy="462" r="16" fill="#c0392b" stroke="#4a2e1c" stroke-width="3"/>
-    <path d="M1116 446 q-2 -8 2 -12" stroke="#4a2e1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <ellipse cx="1110" cy="456" rx="5" ry="7" fill="#fff" opacity=".3"/>
-    <circle cx="1144" cy="466" r="15" fill="#e07b39" stroke="#4a2e1c" stroke-width="3"/>
-    <ellipse cx="1139" cy="460" rx="5" ry="7" fill="#fff" opacity=".3"/>
-  </g>
+</g>
+
+<!-- ================= LEFT: TRASH BIN BESIDE LOWER CABINET ================= -->
+<g id="trash-bin" transform="translate(498,810) scale(0.8) translate(-508,-800)">
+  <!-- wall shadow -->
+  <rect x="470" y="628" width="80" height="180" rx="22" fill="#2b1a0e" opacity=".35" filter="url(#soft2)"/>
+  <!-- tapered body -->
+  <path d="M474 656 L470 782 q0 8 8 8 h60 q8 0 8 -8 L542 656 z" fill="#2e2a26" stroke="#14100b" stroke-width="4"/>
+  <!-- body sheen -->
+  <path d="M486 660 L484 780" stroke="#5a544c" stroke-width="6" opacity=".6" stroke-linecap="round"/>
+  <path d="M530 660 L532 780" stroke="#000" stroke-width="3" opacity=".4" stroke-linecap="round"/>
+  <!-- embossed band lines -->
+  <line x1="474" y1="690" x2="542" y2="690" stroke="#4a443c" stroke-width="2.5" opacity=".9"/>
+  <line x1="473" y1="750" x2="543" y2="750" stroke="#4a443c" stroke-width="2.5" opacity=".9"/>
+  <!-- lid -->
+  <path d="M470 656 q0 -12 12 -12 h52 q12 0 12 12 z" fill="#3d3831" stroke="#14100b" stroke-width="4"/>
+  <ellipse cx="508" cy="644" rx="38" ry="6" fill="#4d463d" stroke="#14100b" stroke-width="3"/>
+  <!-- pedal -->
+  <rect x="496" y="786" width="26" height="9" rx="4" fill="#5a544c" stroke="#14100b" stroke-width="2.5"/>
+  <!-- floor shadow -->
+  <ellipse cx="508" cy="800" rx="52" ry="8" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 </g>
 
 <!-- ================= RIGHT: RETRO MINT FRIDGE ================= -->
@@ -828,14 +938,14 @@
 
   <!-- yellow sticky note Buy List -->
   <g class="interactive" id="zone-buy-list">
-    <g transform="rotate(-5 1428 322)">
-      <rect x="1398" y="288" width="60" height="62" rx="4" fill="#f5d76e" stroke="#c9a83a" stroke-width="2.5"/>
-      <rect x="1398" y="288" width="60" height="20" rx="4" fill="#fff" opacity=".3"/>
-      <text id="buy-note-1" x="1428" y="310" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">Buy</text>
-      <text id="buy-note-2" x="1428" y="325" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">List</text>
-      <text id="buy-note-count" x="1428" y="342" font-size="12" font-weight="bold" fill="#a9532f" text-anchor="middle">0</text>
+    <g transform="rotate(-5 1408 322)">
+      <rect x="1378" y="288" width="60" height="62" rx="4" fill="#f5d76e" stroke="#c9a83a" stroke-width="2.5"/>
+      <rect x="1378" y="288" width="60" height="20" rx="4" fill="#fff" opacity=".3"/>
+      <text id="buy-note-1" x="1408" y="310" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">Buy</text>
+      <text id="buy-note-2" x="1408" y="325" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">List</text>
+      <text id="buy-note-count" x="1408" y="342" font-size="12" font-weight="bold" fill="#a9532f" text-anchor="middle">0</text>
       <g stroke="#7a6a3a" stroke-width="1.6" opacity=".8">
-        <line x1="1406" y1="348" x2="1450" y2="348"/><line x1="1406" y1="354" x2="1442" y2="354"/>
+        <line x1="1386" y1="348" x2="1430" y2="348"/><line x1="1386" y1="354" x2="1422" y2="354"/>
       </g>
     </g>
   </g>
@@ -853,7 +963,7 @@
   <rect x="1278" y="644" width="122" height="44" rx="9" fill="#22322a" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="1283" y="649" width="112" height="34" rx="6" fill="#0d1712"/>
   <text x="1339" y="672" font-size="16" font-weight="bold" fill="#8fe6b8" text-anchor="middle"
-    font-family="Consolas,monospace">4°C / -18°C</text>
+    font-family="Consolas,monospace">4Â°C / -18Â°C</text>
   <rect x="1287" y="652" width="30" height="4" rx="2" fill="#8fe6b8" opacity=".25"/>
   <!-- feet + floor shadow -->
   <rect x="1262" y="726" width="22" height="16" rx="3" fill="#3d2b1c"/>
@@ -861,15 +971,26 @@
   <ellipse cx="1338" cy="748" rx="110" ry="12" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 </g>
 
-<!-- ================= RIGHT: GARLIC STRING + PLANT ================= -->
-<g class="interactive" id="zone-garlic-string">
-  <path d="M1322 64 q22 34 2 66" stroke="#6d452a" stroke-width="3" fill="none"/>
-  <line x1="1320" y1="64" x2="1336" y2="60" stroke="#6d452a" stroke-width="2.4"/>
-  <ellipse cx="1318" cy="140" rx="13" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
-  <path d="M1318 126 q-2 -8 0 -14" stroke="#4a2e1c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="1330" cy="168" rx="13" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
-  <ellipse cx="1320" cy="196" rx="12" ry="15" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
-  <path d="M1310 132 q-4 8 0 16 M1330 162 q-4 8 0 16" stroke="#cbbfa2" stroke-width="1.6" fill="none"/>
+<!-- ================= TOP-RIGHT FLOATING PILL (near Recipes / AI Scanner header area, stays clickable) ================= -->
+<g class="interactive" id="zone-custom-cabinets">
+  <rect x="1160" y="62" width="180" height="34" rx="17" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="2.5"/>
+  <rect x="1160" y="62" width="180" height="34" rx="17" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".7"/>
+  <rect x="1164" y="65" width="172" height="13" rx="6.5" fill="#ffffff" opacity=".5"/>
+  <text id="custom-cab-text" x="1250" y="84" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">â˜°&#160; Custom Cabinets</text>
+</g>
+
+<!-- ================= RIGHT: HANGING LAMP ABOVE THE FRIDGE ================= -->
+<g class="interactive" id="zone-lamp">
+  <!-- warm glow pooling above the fridge -->
+  <ellipse cx="1338" cy="190" rx="170" ry="120" fill="url(#lampGlow)"/>
+  <!-- hanging cord -->
+  <line x1="1338" y1="0" x2="1338" y2="130" stroke="#3d2b1c" stroke-width="4"/>
+  <!-- lamp shade -->
+  <path d="M1286 176 q52 -66 104 0 q-52 26 -104 0z" fill="#5b3a24"/>
+  <path d="M1294 172 q44 -54 88 0" fill="none" stroke="#e3b269" stroke-width="3" opacity=".8"/>
+  <!-- glowing bulb -->
+  <ellipse cx="1338" cy="182" rx="44" ry="8" fill="#ffe9b0"/>
+  <ellipse cx="1338" cy="194" rx="34" ry="6" fill="#ffd77a"/>
 </g>
 
 <g class="interactive" id="zone-plant">
@@ -893,66 +1014,39 @@
     <line x1="0" y1="872" x2="1440" y2="872"/>
   </g>
   <ellipse cx="720" cy="902" rx="740" ry="26" fill="#0d0906" opacity=".55" filter="url(#soft2)"/>
-
-  <!-- tudung saji woven food cover -->
-  <g class="interactive">
-    <ellipse cx="150" cy="810" rx="10" ry="3.4" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
-    <path d="M92 808 q4 -44 58 -44 q54 0 58 44 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="3.4"/>
-    <path d="M104 808 q6 -34 46 -34 q40 0 46 34" fill="none" stroke="#a9532f" stroke-width="3"/>
-    <path d="M118 808 q8 -24 32 -24 q24 0 32 24" fill="none" stroke="#a9532f" stroke-width="3"/>
-    <path d="M132 808 q8 -14 18 -14 q10 0 18 14" fill="none" stroke="#a9532f" stroke-width="3"/>
-    <circle cx="150" cy="766" r="7" fill="#e3b269" stroke="#4a2e1c" stroke-width="2.6"/>
-    <g stroke="#a9532f" stroke-width="1.6" opacity=".7">
-      <path d="M100 792 q50 16 100 0 M108 780 q42 14 84 0"/>
-    </g>
-  </g>
-
-  <!-- hanging chili & garlic strings above foreground table -->
-  <g class="interactive">
-    <line x1="452" y1="806" x2="452" y2="742" stroke="#6d452a" stroke-width="3"/>
-    <path d="M452 742 q-16 -20 -30 -16" stroke="#e74c3c" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <path d="M452 742 q-2 -22 -10 -30" stroke="#c0392b" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <path d="M452 742 q14 -20 28 -18" stroke="#e07b39" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <line x1="500" y1="806" x2="500" y2="756" stroke="#6d452a" stroke-width="3"/>
-    <ellipse cx="500" cy="778" rx="12" ry="15" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
-    <ellipse cx="512" cy="798" rx="11" ry="14" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
-    <path d="M500 762 q-2 -8 0 -14" stroke="#4a2e1c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  </g>
-
-  <!-- tempayan clay jar -->
-  <g class="interactive">
-    <ellipse cx="1132" cy="812" rx="14" ry="4.4" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
-    <ellipse cx="1132" cy="776" rx="52" ry="38" fill="#b0703c" stroke="#4a2e1c" stroke-width="3.6"/>
-    <rect x="1102" y="732" width="60" height="16" rx="7" fill="#8a5a35" stroke="#4a2e1c" stroke-width="3"/>
-    <ellipse cx="1132" cy="732" rx="30" ry="7" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.6"/>
-    <path d="M1094 772 q38 16 76 0" stroke="#8a5a35" stroke-width="3" fill="none"/>
-    <path d="M1102 786 q30 10 60 0" stroke="#8a5a35" stroke-width="2.4" fill="none" opacity=".7"/>
-    <ellipse cx="1118" cy="762" rx="12" ry="16" fill="#fff" opacity=".22"/>
-  </g>
-
-  <!-- teapot on foreground right -->
-  <g class="interactive">
-    <ellipse cx="1300" cy="812" rx="10" ry="3.6" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
-    <ellipse cx="1300" cy="784" rx="36" ry="26" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3.4"/>
-    <path d="M1272 776 q-18 -4 -20 10 q10 8 22 4" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3"/>
-    <path d="M1300 758 v-10 h14" fill="none" stroke="#4a2e1c" stroke-width="3.4" stroke-linecap="round"/>
-    <ellipse cx="1300" cy="758" rx="14" ry="4" fill="#7fae8c" stroke="#4a2e1c" stroke-width="2.6"/>
-    <ellipse cx="1290" cy="776" rx="12" ry="16" fill="#fff" opacity=".25"/>
-  </g>
 </g>
 
 <!-- ambient vignette -->
 <rect width="1440" height="900" fill="url(#vignette)" pointer-events="none"/>
+<!-- night dimming layer, toggled by the lamp switch -->
+<rect id="room-dim" width="1440" height="900" fill="#0d0906" opacity="0" pointer-events="none" style="transition:opacity .4s"/>
 </svg>
 </div>
 
-<footer>My Kitchen © 2026 — Kitchen &amp; Pantry Digital Organizer · Static UI (hover-ready, tiada backend)</footer>
+<!-- âš ï¸ 7-day expiry warning banner (filled/hidden by refreshBadges) -->
+<div id="expiry-warn" class="expiry-warn-banner" style="display:none"></div>
+
+<footer>My Kitchen Â© 2026 â€” Kitchen &amp; Pantry Digital Organizer Â· Static UI (hover-ready, tiada backend)</footer>
+
+<!-- âš ï¸ EXPIRY NOTIFICATION: blurred backdrop + centered card -->
+<div class="notif-blur" id="notif-blur">
+  <div class="notif-card" role="dialog" aria-modal="true">
+    <div class="notif-head">
+      <h2 id="notif-title">âš ï¸</h2>
+      <button class="modal-close" id="notif-close-btn">âœ•</button>
+    </div>
+    <div class="notif-body" id="notif-body"></div>
+    <div class="notif-foot">
+      <button class="btn-wood" id="notif-recipes-btn">ðŸ¥˜</button>
+    </div>
+  </div>
+</div>
 
 <div id="modal-overlay">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2 id="modal-title">—</h2>
-      <button class="modal-close" id="modal-close-btn">✕</button>
+      <h2 id="modal-title">â€”</h2>
+      <button class="modal-close" id="modal-close-btn">âœ•</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
   </div>
@@ -960,18 +1054,24 @@
 
 <script>
 /* =========================================================
-   My Kitchen — data, i18n, interactions
+   My Kitchen â€” data, i18n, interactions
    ========================================================= */
 const LS_KEY = 'mykitchen.v1';
 
 const DEFAULT_LABELS = {
   cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
   lower: 'Lower Cabinets', tabletop: 'Table Top', spicerack: 'Spice Rack',
-  fridgeChilled: 'Chilled (4°C)', fridgeFreezer: 'Freezer (-18°C)'
+  utensils: 'Utensil Drawer',
+  fridgeChilled: 'Chilled (4Â°C)', fridgeFreezer: 'Freezer (-18Â°C)'
 };
+
+/* user-configurable cabinet counts (upper: 1-4, lower: 1-3) */
+const CAB_LIMITS = { upper: [1, 4], lower: [1, 3] };
+const DEFAULT_CAB_COUNTS = { upper: 3, lower: 3 };
 
 const DEFAULT_STATE = {
   labels: { ...DEFAULT_LABELS },
+  cabCounts: { ...DEFAULT_CAB_COUNTS },
   zones: {
     cabinet1: [
       { name: 'Mee Hoon',   qty: 1, exp: '2027-03-10' },
@@ -995,6 +1095,14 @@ const DEFAULT_STATE = {
       { name: 'Bread',      qty: 1, exp: '2026-12-09' },
       { name: 'Apples',     qty: 2, exp: '2026-12-14' },
       { name: 'Crackers',   qty: 1, exp: '2027-02-01' }
+    ],
+    utensils: [
+      { name: 'Sudu (Spoon)',      qty: 6, exp: null },
+      { name: 'Garfu (Fork)',      qty: 6, exp: null },
+      { name: 'Pisau (Knife)',     qty: 4, exp: null },
+      { name: 'Chopsticks',        qty: 4, exp: null },
+      { name: 'Senduk (Ladle)',    qty: 1, exp: null },
+      { name: 'Spatula',           qty: 1, exp: null }
     ],
     spicerack: [
       { name: 'Salt',       qty: 1, exp: '2027-12-31' },
@@ -1022,6 +1130,10 @@ const DEFAULT_STATE = {
     { name: 'Cooking oil', done: false },
     { name: 'Eggs',        done: false }
   ],
+  menu: {
+    title: '',                  // '' = use the i18n default ("Today's Menu")
+    items: ['Nasi Lemak', 'Ayam Goreng', 'Sayur Sup', '(teh ais!)']
+  },
   lang: 'en'
 };
 
@@ -1033,7 +1145,29 @@ function loadState(){
     const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
     Object.assign(s, saved);
     s.labels = { ...DEFAULT_LABELS, ...(saved.labels || {}) };
+    s.menu = { ...DEFAULT_STATE.menu, ...(saved.menu || {}) };
+    if (!Array.isArray(s.menu.items)) s.menu.items = DEFAULT_STATE.menu.items.slice();
+    s.cabCounts = { ...DEFAULT_CAB_COUNTS, ...(saved.cabCounts || {}) };
+    s.cabCounts.upper = Math.min(CAB_LIMITS.upper[1], Math.max(CAB_LIMITS.upper[0], s.cabCounts.upper | 0));
+    s.cabCounts.lower = Math.min(CAB_LIMITS.lower[1], Math.max(CAB_LIMITS.lower[0], s.cabCounts.lower | 0));
+    // merge items from removed upper cabinets into the last remaining one
+    for (let i = s.cabCounts.upper + 1; i <= CAB_LIMITS.upper[1]; i++){
+      const zk = 'cabinet' + i;
+      if (Array.isArray(s.zones[zk]) && s.zones[zk].length){
+        const keep = (s.zones['cabinet' + s.cabCounts.upper] = s.zones['cabinet' + s.cabCounts.upper] || []);
+        s.zones[zk].forEach(mv => {
+          const dup = keep.find(it => itemKey(it.name) === itemKey(mv.name));
+          if (dup) dup.qty += mv.qty; else keep.push(mv);
+        });
+      }
+      delete s.zones[zk];
+      delete s.labels[zk];
+    }
     s.zones  = { ...s.zones, ...(saved.zones || {}) };
+    // backfill zones added in newer versions (e.g. utensil drawer)
+    Object.keys(DEFAULT_STATE.zones).forEach(zk => {
+      if (!Array.isArray(s.zones[zk])) s.zones[zk] = JSON.parse(JSON.stringify(DEFAULT_STATE.zones[zk]));
+    });
     s.buyList = saved.buyList || s.buyList;
     return s;
   } catch(e){ return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
@@ -1049,31 +1183,37 @@ const I18N = {
     subtitle: 'Pengatur Dapur & Stor Digital',
     hint: 'Item disimpan secara automatik mengikut jenis storan; peti sejuk (sejuk), kabinet (kering), ruang meja (suhu bilik)',
     recipes: 'Resipi',
-    customCabinets: '☰  Ubah Suai Kabinet',
+    customCabinets: 'â˜°  Ubah Suai Kabinet',
     cabinet1: 'Kabinet 1', cabinet2: 'Kabinet 2', cabinet3: 'Kabinet 3',
-    lower: 'Kabinet Bawah · storan kering',
-    tabletopNote: 'Ruang meja — item suhu bilik (roti, buah)',
+    lower: 'Kabinet Bawah Â· storan kering',
+    tabletopNote: 'Ruang meja â€” item suhu bilik (roti, buah)',
     spiceRack: 'Rak Rempah',
     todayMenu: 'Menu Hari Ini',
     buyList: 'Senarai Belian',
     buy: 'Belian', list: 'Barang',
     freezer: 'BEKU',
-    footer: 'Dapur Saya © 2026 — Pengatur Dapur & Stor Digital · UI Statik (sedia hover, tiada backend)',
+    utensilDrawer: 'Laci Peralatan',
+    footer: 'Dapur Saya Â© 2026 â€” Pengatur Dapur & Stor Digital Â· UI Statik (sedia hover, tiada backend)',
     titleCabinet1: 'Kabinet 1', titleCabinet2: 'Kabinet 2', titleCabinet3: 'Kabinet 3',
     titleLower: 'Kabinet Bawah', titleTabletop: 'Ruang Meja', titleSpicerack: 'Rak Rempah',
+    titleUtensils: 'Laci Peralatan (Sudu, Garfu & Lain-lain)',
     titleFridge: 'Peti Sejuk', titleBuy: 'Senarai Belian', titleRename: 'Ubah Suai Kabinet',
-    chilled: 'Bahagian Sejuk (4°C)', freezerSec: 'Bahagian Beku (-18°C)',
-    addPlaceholder: 'Nama item…', addQty: 'Kuanti', addDate: 'Tarikh luput', addBtn: '+ Tambah',
+    chilled: 'Bahagian Sejuk (4Â°C)', freezerSec: 'Bahagian Beku (-18Â°C)',
+    addPlaceholder: 'Nama itemâ€¦', addQty: 'Kuanti', addDate: 'Tarikh luput', addBtn: '+ Tambah',
     items: 'item', itemsPlural: 'item', noItems: 'Tiada item. Tambah satu di bawah.',
     expiry: 'Luput', expired: 'Luput!',
+    expSoon: (d) => d === 0 ? 'Luput hari ini!' : d === 1 ? 'Luput esok!' : `Luput dalam ${d} hari`,
+    warnBanner: (n) => `âš ï¸ ${n} item akan luput dalam 7 hari â€” gunakan segera! Klik Resipi untuk cadangan masakan.`,
     renameLbl: (k) => ({
       cabinet1:'Label Kabinet 1', cabinet2:'Label Kabinet 2', cabinet3:'Label Kabinet 3',
-      lower:'Label Kabinet Bawah', tabletop:'Label Ruang Meja', spicerack:'Label Rak Rempah'
+      lower:'Label Kabinet Bawah', tabletop:'Label Ruang Meja', spicerack:'Label Rak Rempah',
+      utensils:'Label Laci Peralatan'
     })[k] || k,
-    buyPlaceholder: 'Barang untuk dibeli…', buyBtn: '+ Tambah',
-    moveToFridgeCh: '→ Peti Sejuk (Sejuk)', moveToFridgeFz: '→ Peti Sejuk (Beku)',
-    moveToCab1: '→ Kabinet 1', moveToCab2: '→ Kabinet 2', moveToCab3: '→ Kabinet 3',
-    moveToLower: '→ Kabinet Bawah', moveToTable: '→ Ruang Meja',
+    buyPlaceholder: 'Barang untuk dibeliâ€¦', buyBtn: '+ Tambah',
+    moveToFridgeCh: 'â†’ Peti Sejuk (Sejuk)', moveToFridgeFz: 'â†’ Peti Sejuk (Beku)',
+    moveToCab1: 'â†’ Kabinet 1', moveToCab2: 'â†’ Kabinet 2', moveToCab3: 'â†’ Kabinet 3',
+    moveToLower: 'â†’ Kabinet Bawah', moveToTable: 'â†’ Ruang Meja',
+    moveToUtensils: 'â†’ Laci Peralatan',
     hintBuy: 'Tandakan selesai, padam, atau pindahkan barang terus ke stor.',
     done: 'Selesai',
     itemsLabel: (n) => n === 1 ? n + ' item' : n + ' item',
@@ -1081,13 +1221,13 @@ const I18N = {
     scanner: 'Pengimbas AI',
     titleScanner: 'Pengimbas AI Dapur',
     scanModeFood: 'Bahan Makanan',
-    scanModeFoodDesc: 'Sayur, buah, tin, botol sos…',
+    scanModeFoodDesc: 'Sayur, buah, tin, botol sosâ€¦',
     scanModeReceipt: 'Resit Runcit',
     scanModeReceiptDesc: 'Resit pembelian barangan',
     scanDropHtml: '<strong>Klik untuk muat naik</strong> atau tarik gambar ke sini<br><span class="scan-note">atau gunakan kamera peranti anda</span>',
     scanDemoBtn: 'Contoh Imbasan (Demo Scan)',
-    scanProcessing: 'AI sedang menganalisis gambar…',
-    scanFoundHead: 'Item Dikesan — semak, sunting nama & tempat simpanan:',
+    scanProcessing: 'AI sedang menganalisis gambarâ€¦',
+    scanFoundHead: 'Item Dikesan â€” semak, sunting nama & tempat simpanan:',
     scanTagReceipt: 'resit',
     scanTagPhoto: 'gambar',
     scanSaveAll: 'Simpan Semua ke Dapur',
@@ -1102,39 +1242,67 @@ const I18N = {
     recipesIntro: 'Resipi dicadangkan berdasarkan bahan yang ada dalam dapur anda:',
     recipesHave: 'Ada', recipesMissing: 'Tiada',
     recipesAddMissing: '+ Tambah ke Senarai Belian',
-    recipesAdded: 'Ditambah ✓',
-    recipesNoMatch: 'Tambah lebih banyak bahan ke dapur untuk cadangan resipi!'
+    recipesAdded: 'Ditambah âœ“',
+    recipesNoMatch: 'Tambah lebih banyak bahan ke dapur untuk cadangan resipi!',
+    cabUpperTitle: 'Kabinet Atas', cabLowerTitle: 'Kabinet Bawah',
+    cabCountHint: 'Tambah atau buang kabinet. Item kabinet yang dibuang dipindahkan ke kabinet terakhir.',
+    cabAdd: '+ Kabinet', cabRemove: 'âˆ’ Kabinet',
+    notifications: 'Notifikasi',
+    notifTitle: (n) => `${n} Barangan Hampir Luput`,
+    notifGroupFridge: 'ðŸ§Š Peti Sejuk',
+    notifGroupCabinet: 'ðŸ—„ï¸ Kabinet',
+    notifGroupSpice: 'ðŸ§‚ Rak Rempah / Kondimen',
+    notifEmpty: 'Tiada barangan hampir luput. Semua selamat! âœ…',
+    notifExpired: 'Telah luput',
+    notifToday: 'Luput hari ini',
+    notifTomorrow: 'Luput esok',
+    notifInDays: (d) => `Luput dalam ${d} hari`,
+    notifUseFirst: 'Guna dulu',
+    notifViewRecipes: 'ðŸ¥˜ Lihat Resipi (guna bahan hampir luput)',
+    titleMenu: 'Menu Hari Ini â€” Sunting',
+    menuTitleLbl: 'Tajuk papan (kosongkan untuk lalai)',
+    menuItemsLbl: 'Item menu (satu setiap baris)',
+    menuItemsHint: 'Baris bermula dengan "(" dipaparkan kecil seperti nota.',
+    menuSave: 'Simpan Menu',
+    menuReset: 'Set Semula Lalai',
+    menuHint: 'Klik papan menu untuk sunting'
   },
   en: {
     brand: 'My Kitchen',
     subtitle: 'Kitchen & Pantry Digital Organizer',
     hint: 'Items are auto-stored by storage type; fridge (chilled), cabinets (dry), table top (room temperature)',
     recipes: 'Recipes',
-    customCabinets: '☰  Custom Cabinets',
+    customCabinets: 'â˜°  Custom Cabinets',
     cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
-    lower: 'Lower Cabinets · dry storage',
-    tabletopNote: 'Table top — room temperature items (bread, fruits)',
+    lower: 'Lower Cabinets Â· dry storage',
+    tabletopNote: 'Table top â€” room temperature items (bread, fruits)',
     spiceRack: 'Spice Rack',
     todayMenu: "Today's Menu",
     buyList: 'Buy List',
     buy: 'Buy', list: 'List',
     freezer: 'FREEZER',
-    footer: 'My Kitchen © 2026 — Kitchen & Pantry Digital Organizer · Static UI (hover-ready, tiada backend)',
+    utensilDrawer: 'Utensil Drawer',
+    footer: 'My Kitchen Â© 2026 â€” Kitchen & Pantry Digital Organizer Â· Static UI (hover-ready, tiada backend)',
     titleCabinet1: 'Cabinet 1', titleCabinet2: 'Cabinet 2', titleCabinet3: 'Cabinet 3',
     titleLower: 'Lower Cabinets', titleTabletop: 'Table Top', titleSpicerack: 'Spice Rack',
+    titleUtensils: 'Utensil Drawer (Spoons, Forks & more)',
     titleFridge: 'Fridge', titleBuy: 'Buy List', titleRename: 'Custom Cabinets',
-    chilled: 'Chilled (4°C)', freezerSec: 'Freezer (-18°C)',
-    addPlaceholder: 'Item name…', addQty: 'Qty', addDate: 'Expiry date', addBtn: '+ Add',
+    chilled: 'Chilled (4Â°C)', freezerSec: 'Freezer (-18Â°C)',
+    addPlaceholder: 'Item nameâ€¦', addQty: 'Qty', addDate: 'Expiry date', addBtn: '+ Add',
     items: 'items', itemsPlural: 'items', noItems: 'No items. Add one below.',
     expiry: 'Exp', expired: 'Expired!',
+    expSoon: (d) => d === 0 ? 'Expires today!' : d === 1 ? 'Expires tomorrow!' : `Expires in ${d} day${d === 1 ? '' : 's'}`,
+    warnBanner: (n) => `âš ï¸ ${n} item${n === 1 ? '' : 's'} expiring within 7 days â€” use them soon! Click Recipes for cooking suggestions.`,
     renameLbl: (k) => ({
       cabinet1:'Cabinet 1 label', cabinet2:'Cabinet 2 label', cabinet3:'Cabinet 3 label',
-      lower:'Lower Cabinets label', tabletop:'Table Top label', spicerack:'Spice Rack label'
+      lower:'Lower Cabinets label', tabletop:'Table Top label', spicerack:'Spice Rack label',
+      utensils:'Utensil Drawer label'
     })[k] || k,
-    buyPlaceholder: 'Item to buy…', buyBtn: '+ Add',
-    moveToFridgeCh: '→ Fridge (Chilled)', moveToFridgeFz: '→ Fridge (Freezer)',
-    moveToCab1: '→ Cabinet 1', moveToCab2: '→ Cabinet 2', moveToCab3: '→ Cabinet 3',
-    moveToLower: '→ Lower Cabinets', moveToTable: '→ Table Top',
+    buyPlaceholder: 'Item to buyâ€¦', buyBtn: '+ Add',
+    moveToFridgeCh: 'â†’ Fridge (Chilled)', moveToFridgeFz: 'â†’ Fridge (Freezer)',
+    moveToCab1: 'â†’ Cabinet 1', moveToCab2: 'â†’ Cabinet 2', moveToCab3: 'â†’ Cabinet 3',
+    moveToLower: 'â†’ Lower Cabinets', moveToTable: 'â†’ Table Top',
+    moveToUtensils: 'â†’ Utensil Drawer',
     hintBuy: 'Check off done, delete, or move items straight into storage.',
     done: 'Done',
     itemsLabel: (n) => n === 1 ? n + ' item' : n + ' items',
@@ -1142,13 +1310,13 @@ const I18N = {
     scanner: 'AI Scanner',
     titleScanner: 'AI Kitchen Scanner',
     scanModeFood: 'Food / Item Photo',
-    scanModeFoodDesc: 'Vegetables, fruits, cans, sauce bottles…',
+    scanModeFoodDesc: 'Vegetables, fruits, cans, sauce bottlesâ€¦',
     scanModeReceipt: 'Grocery Receipt',
     scanModeReceiptDesc: 'Purchase receipt photo',
     scanDropHtml: '<strong>Click to upload</strong> or drag an image here<br><span class="scan-note">or use your device camera</span>',
     scanDemoBtn: 'Demo Scan',
-    scanProcessing: 'AI is analysing the image…',
-    scanFoundHead: 'Detected items — review, edit names & storage:',
+    scanProcessing: 'AI is analysing the imageâ€¦',
+    scanFoundHead: 'Detected items â€” review, edit names & storage:',
     scanTagReceipt: 'receipt',
     scanTagPhoto: 'photo',
     scanSaveAll: 'Save All to Kitchen',
@@ -1163,8 +1331,30 @@ const I18N = {
     recipesIntro: 'Recipes suggested based on the ingredients in your kitchen:',
     recipesHave: 'Have', recipesMissing: 'Missing',
     recipesAddMissing: '+ Add to Buy List',
-    recipesAdded: 'Added ✓',
-    recipesNoMatch: 'Add more ingredients to the kitchen for recipe suggestions!'
+    recipesAdded: 'Added âœ“',
+    recipesNoMatch: 'Add more ingredients to the kitchen for recipe suggestions!',
+    cabUpperTitle: 'Upper Cabinets', cabLowerTitle: 'Lower Cabinets',
+    cabCountHint: 'Add or remove cabinets. Items from removed cabinets move to the last remaining one.',
+    cabAdd: '+ Cabinet', cabRemove: 'âˆ’ Cabinet',
+    notifications: 'Notifications',
+    notifTitle: (n) => `${n} Item${n === 1 ? '' : 's'} Expiring Soon`,
+    notifGroupFridge: 'ðŸ§Š Fridge',
+    notifGroupCabinet: 'ðŸ—„ï¸ Cabinets',
+    notifGroupSpice: 'ðŸ§‚ Spice Rack / Condiments',
+    notifEmpty: 'Nothing is expiring soon. All safe! âœ…',
+    notifExpired: 'Expired',
+    notifToday: 'Expires today',
+    notifTomorrow: 'Expires tomorrow',
+    notifInDays: (d) => `Expires in ${d} day${d === 1 ? '' : 's'}`,
+    notifUseFirst: 'Use first',
+    notifViewRecipes: 'ðŸ¥˜ View Recipes (use expiring items)',
+    titleMenu: "Today's Menu â€” Edit",
+    menuTitleLbl: 'Board title (leave empty for default)',
+    menuItemsLbl: 'Menu items (one per line)',
+    menuItemsHint: 'Lines starting with "(" are shown small as a note.',
+    menuSave: 'Save Menu',
+    menuReset: 'Reset to Default',
+    menuHint: 'Click the menu board to edit'
   }
 };
 function t(key, ...args){
@@ -1180,28 +1370,30 @@ function applyLang(){
     subtitle:         [document.querySelector('.header-subtitle'),   t('subtitle')],
     hint:             [document.querySelector('.header-hint'),       t('hint')],
     recipes:          [document.querySelector('.btn-recipes'),       t('recipes')],
-    tabletopNote:     [document.getElementById('tabletop-note'),     t('tabletopNote')],
     lowerBadge:       [document.getElementById('lower-badge-text'),  t('lower')],
     spiceRackLabel:   [document.getElementById('spice-rack-label'),  t('spiceRack')],
-    menuTitle:        [document.getElementById('menu-title'),        t('todayMenu')],
+    menuTitle:        [document.getElementById('menu-title'),        (state.menu && state.menu.title) || t('todayMenu')],
     buyNote1:         [document.getElementById('buy-note-1'),        t('buy')],
     buyNote2:         [document.getElementById('buy-note-2'),        t('list')],
     freezerText:      [document.getElementById('freezer-text'),      t('freezer')],
     footerText:       [document.querySelector('footer'),             t('footer')],
     customCabText:    [document.getElementById('custom-cab-text'),   t('customCabinets')],
     scannerBtn:       [document.querySelector('.btn-scanner [data-i18n]'), t('scanner')]
-  };
-  for (const [el, txt] of Object.values(map)){
+  };  for (const [el, txt] of Object.values(map)){
     if (!el) continue;
     if (el === document.querySelector('.btn-recipes')){
       el.innerHTML = el.querySelector('svg').outerHTML + ' ' + txt;
     } else el.textContent = txt;
   }
-  // cabinet names in hover badges
-  ['cabinet1','cabinet2','cabinet3'].forEach((z,i)=>{
+  // cabinet names in hover badges (all upper cabinets + lower)
+  cabinetZoneKeys().concat('lower').forEach(z=>{
     const el = document.getElementById(`badge-${z}`);
-    if (el) el.textContent = state.labels[z] + ' · ' + t('itemsLabel', zoneCount(z));
+    if (el) el.textContent = cabLabel(z) + ' Â· ' + t('itemsLabel', zoneCount(z));
   });
+  const lowerBadge = document.getElementById('lower-badge-text');
+  if (lowerBadge) lowerBadge.textContent = t('lower');
+  const utensilBadge = document.getElementById('badge-utensils');
+  if (utensilBadge) utensilBadge.textContent = cabLabel('utensils') + ' Â· ' + t('itemsLabel', zoneCount('utensils'));
   document.querySelectorAll('.lang-toggle span').forEach(s=>
     s.classList.toggle('active', s.dataset.lang === state.lang));
 }
@@ -1209,19 +1401,18 @@ function applyLang(){
 /* ==================== counts & badges ==================== */
 function zoneCount(z){ return (state.zones[z] || []).length; }
 function refreshBadges(){
-  const map = {
-    cabinet1: ['badge-count-cabinet1', zoneCount('cabinet1')],
-    cabinet2: ['badge-count-cabinet2', zoneCount('cabinet2')],
-    cabinet3: ['badge-count-cabinet3', zoneCount('cabinet3')],
-    fridge:   ['badge-count-fridge',   zoneCount('fridgeChilled') + zoneCount('fridgeFreezer')]
-  };
+  renderTabletopRack();
+  renderUtensilDrawer();
+  const map = { fridge: ['badge-count-fridge', zoneCount('fridgeChilled') + zoneCount('fridgeFreezer')] };
+  cabinetZoneKeys().forEach(zk => { map[zk] = ['badge-count-' + zk, zoneCount(zk)]; });
+  map.utensils = ['badge-count-utensils', zoneCount('utensils')];
   for (const [id, n] of Object.values(map)){
     const el = document.getElementById(id);
     if (el) el.textContent = n;
   }
-  ['cabinet1','cabinet2','cabinet3'].forEach((z)=>{
+  cabinetZoneKeys().forEach((z)=>{
     const el = document.getElementById(`badge-${z}`);
-    if (el) el.textContent = state.labels[z] + ' · ' + t('itemsLabel', zoneCount(z));
+    if (el) el.textContent = cabLabel(z) + ' Â· ' + t('itemsLabel', zoneCount(z));
   });
   // sticky note Buy List: live count + pulse when it changes
   const buyNote = document.getElementById('buy-note-count');
@@ -1238,7 +1429,252 @@ function refreshBadges(){
       }
     }
   }
+  // âš ï¸ 7-day expiry warning banner: count items expiring within 7 days
+  // across every zone (excluding utensils, which have no expiry)
+  const warnEl = document.getElementById('expiry-warn');
+  if (warnEl){
+    const soon = [];
+    Object.keys(state.zones).forEach(zk => {
+      if (zk === 'utensils') return;
+      (state.zones[zk] || []).forEach(it => {
+        const ex = expiryInfo(it.exp);
+        if (ex && (ex.expired || ex.warn)) soon.push({ name: it.name, zone: zk, ex });
+      });
+    });
+    if (soon.length){
+      warnEl.style.display = '';
+      warnEl.innerHTML =
+        `<span class="warn-count">${soon.length}</span>` + esc(t('warnBanner', soon.length)) +
+        `<div style="font-weight:normal;font-size:.78rem;margin-top:4px;">` +
+        soon.slice(0, 6).map(s =>
+          `â€¢ ${esc(s.name)} â€” ${esc(s.ex.text)}`).join(' &nbsp;Â·&nbsp; ') +
+        (soon.length > 6 ? ` â€¦ +${soon.length - 6}` : '') + `</div>`;
+    } else {
+      warnEl.style.display = 'none';
+      warnEl.innerHTML = '';
+    }
+  }
 }
+
+/* ==================== table top box rack ====================
+   A small 1-layer wall-mounted box rack above the table top. Each box
+   holds its own food class: FRUITS | BISCUITS | OTHERS. Items in the
+   "tabletop" zone are auto-sorted into the matching box. */
+const TT_BOX_WORDS = {
+  fruit:   ['apple','epal','orange','oren','limau','banana','pisang','mango','mangga','papaya','watermelon','tembikai','fruit','buah','durian','nangka','jackfruit','grape','anggur','pear','pir','pineapple','nanas','melon','strawberry','cherry'],
+  biscuit: ['biscuit','bingkas','cookie','cracker','keropok','chip','snack','wafer','bun','roti','bread','cake','kek','kuih','pastry','donut']
+};
+const TT_BOX_COLORS = {
+  fruit:   ['#c0392b','#e07b39','#f5d76e','#8fbf9c','#e74c3c'],
+  biscuit: ['#e8c88f','#c98f56','#d9b06a','#a9714b','#e3c07e'],
+  other:   ['#7fa8b8','#9b4a6b','#a9714b','#66874b','#e0aa5a']
+};
+const TT_BOX_POS = { fruit: -92, biscuit: 0, other: 92 };
+
+function ttBoxOf(name){
+  const n = name.toLowerCase();
+  for (const box of ['fruit','biscuit']){
+    if (TT_BOX_WORDS[box].some(w => n.includes(w))) return box;
+  }
+  return 'other';
+}
+
+function renderTabletopRack(){
+  const items = state.zones.tabletop || [];
+  const g = document.getElementById('tabletop-rack-items');
+  if (!g) return;
+  while (g.firstChild) g.removeChild(g.firstChild);
+  // sort items into their class boxes
+  const boxes = { fruit: [], biscuit: [], other: [] };
+  items.forEach(it => { (boxes[ttBoxOf(it.name)] = boxes[ttBoxOf(it.name)] || []).push(it); });
+  // draw up to 4 items side-by-side inside each box
+  const SHELF_Y = 478;
+  for (const [box, list] of Object.entries(boxes)){
+    list.slice(0, 4).forEach((it, i) => {
+      const x  = TT_BOX_POS[box] - 24 + i * 16;
+      const y  = SHELF_Y;
+      const [c1, c2] = TT_BOX_COLORS[box].slice(i % TT_BOX_COLORS[box].length);
+      const frag = document.createElementNS(SVG_NS, 'g');
+      frag.innerHTML =
+        (box === 'fruit'
+          ? `<circle cx="${x}" cy="${y-11}" r="10" fill="${c1}" stroke="#3d2b1c" stroke-width="2.2"/>` +
+            `<path d="M${x} ${y-21} q-1 -4 1 -7" stroke="#3d2b1c" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+            `<ellipse cx="${x-4}" cy="${y-14}" rx="3" ry="4.5" fill="#fff" opacity=".3"/>`
+          : box === 'biscuit'
+            ? `<rect x="${x-9}" y="${y-16}" width="18" height="14" rx="4" fill="${c1}" stroke="#3d2b1c" stroke-width="2"/>` +
+              `<circle cx="${x}" cy="${y-9}" r="2" fill="${c2}"/>`
+            : `<rect x="${x-8}" y="${y-20}" width="16" height="18" rx="4" fill="${c1}" stroke="#3d2b1c" stroke-width="2"/>` +
+              `<rect x="${x-6}" y="${y-22}" width="12" height="5" rx="2" fill="${c2}" stroke="#3d2b1c" stroke-width="1.4"/>`) +
+        `<title>${esc(it.name)} Ã— ${it.qty}</title>`;
+      while (frag.firstChild) g.appendChild(frag.firstChild);
+    });
+  }
+}
+
+
+/* ==================== utensil drawer ====================
+   1-layer drawer mounted under the table top rack. Stores cutlery
+   (spoon, fork, knife, chopsticks, ladle...). Items in the
+   "utensils" zone are drawn as silhouettes inside the drawer. */
+const U_WORDS = {
+  spoon:     ['spoon','sudu','senduk','ladle','spatula','turner','scoop'],
+  fork:      ['fork','garfu'],
+  knife:     ['knife','pisau','parang','peeler','grater','opener','whisk','scissors'],
+  chopstick: ['chopstick','penyepit','sepit','tong','tongs','clip']
+};
+const U_COLORS = {
+  spoon:     ['#e8e3d5','#cfc8b8'],
+  fork:      ['#b8c4cc','#9fb0ba'],
+  knife:     ['#d5d9de','#aab2ba'],
+  chopstick: ['#c98f56','#a9714b'],
+  other:     ['#e3b269','#c9a83a']
+};
+function utensilKindOf(name){
+  const n = (name || '').toLowerCase();
+  for (const k of ['spoon','fork','knife','chopstick']){
+    if (U_WORDS[k].some(w => n.includes(w))) return k;
+  }
+  return 'other';
+}
+
+/* draw one cutlery silhouette: (x = centre, y = resting line, kind, colors) */
+function utensilSvg(x, y, kind, [c1]){
+  switch (kind){
+    case 'spoon':
+      return `<ellipse cx="${x}" cy="${y-16}" rx="5" ry="8" fill="${c1}" stroke="#4a2e1c" stroke-width="1.6"/>` +
+             `<line x1="${x}" y1="${y-8}" x2="${x}" y2="${y-2}" stroke="${c1}" stroke-width="3.4" stroke-linecap="round"/>`;
+    case 'fork':
+      return `<path d="M${x-4} ${y-2} v-6 M${x} ${y-2} v-8 M${x+4} ${y-2} v-6" stroke="${c1}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+             `<path d="M${x-4} ${y-8} q0 6 4 6 q4 0 4 -6" fill="${c1}" stroke="#4a2e1c" stroke-width="1.4"/>` +
+             `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y-2}" stroke="${c1}" stroke-width="3.4"/>`;
+    case 'knife':
+      return `<path d="M${x} ${y-18} q6 6 3 14 l-1 2 h-3 q-2 -8 1 -16z" fill="${c1}" stroke="#4a2e1c" stroke-width="1.6"/>` +
+             `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y-2}" stroke="#8a8178" stroke-width="3.6" stroke-linecap="round"/>`;
+    case 'chopstick':
+      return `<line x1="${x-3}" y1="${y-18}" x2="${x-1}" y2="${y-2}" stroke="${c1}" stroke-width="2.6" stroke-linecap="round"/>` +
+             `<line x1="${x+3}" y1="${y-18}" x2="${x+2}" y2="${y-2}" stroke="${c1}" stroke-width="2.6" stroke-linecap="round"/>`;
+    default: /* ladle / spatula / others */
+      return `<rect x="${x-4}" y="${y-18}" width="9" height="11" rx="3" fill="${c1}" stroke="#4a2e1c" stroke-width="1.6"/>` +
+             `<line x1="${x}" y1="${y-7}" x2="${x}" y2="${y-2}" stroke="${c1}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+}
+
+function renderUtensilDrawer(){
+  // cutlery silhouettes removed from the drawer front â€” the drawer stays plain
+  const g = document.getElementById('utensil-drawer-items');
+  if (g) while (g.firstChild) g.removeChild(g.firstChild);
+}
+
+
+/* ==================== dynamic cabinet rendering ====================
+   Upper cabinets: individual zones (cabinet1..cabinet4), evenly spread
+   across the same band the 3 original ones occupied (x 556..1200).
+   Lower cabinets: one shared zone ("lower"); count changes only how
+   many rattan doors + drawers are drawn on the fixed cabinet body. */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function cabinetZoneKeys(){
+  const keys = [];
+  for (let i = 1; i <= state.cabCounts.upper; i++) keys.push('cabinet' + i);
+  return keys;
+}
+function ensureCabinetZones(){
+  for (let i = 1; i <= state.cabCounts.upper; i++){
+    const zk = 'cabinet' + i;
+    if (!state.zones[zk]) state.zones[zk] = [];
+    if (!state.labels[zk]) state.labels[zk] = DEFAULT_LABELS.cabinet1.replace('1', i);
+  }
+}
+function cabLabel(zk){
+  return state.labels[zk] || DEFAULT_LABELS[zk] || zk;
+}
+
+function renderCabinets(){
+  ensureCabinetZones();
+
+  /* ---- upper cabinets ---- */
+  const upper = document.getElementById('upper-cabs');
+  if (upper){
+    upper.innerHTML = '';
+    const n = state.cabCounts.upper;
+    const bandX = 556, bandW = 644, gap = 16;
+    const w = (bandW - gap * (n - 1)) / n;
+    cabinetZoneKeys().forEach((zk, i) => {
+      const x = bandX + i * (w + gap);
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', 'interactive');
+      g.id = 'zone-cabinet-' + (i + 1);
+      const cx = x + w / 2;
+      g.innerHTML = `
+        <rect x="${x + 10}" y="136" width="${w}" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
+        <rect x="${x}" y="126" width="${w}" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
+        <rect x="${x + 16}" y="142" width="${w - 32}" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+        <rect x="${x + 26}" y="152" width="${w - 52}" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+        <rect x="${x + 26}" y="152" width="${w - 52}" height="140" rx="6" fill="#3d2716" opacity=".14"/>
+        <path d="M${x + 18} 144 h${w - 36}" stroke="#e0b479" stroke-width="2" opacity=".7"/>
+        <rect x="${cx - 28}" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+        <circle cx="${x + w - 20}" cy="140" r="18" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
+        <circle cx="${x + w - 24}" cy="136" r="5" fill="#fff" opacity=".35"/>
+        <text id="badge-count-${zk}" x="${x + w - 20}" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">0</text>
+        <g class="hover-badge">
+          <rect x="${cx - 60}" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+          <text id="badge-${zk}" x="${cx}" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle"></text>
+        </g>`;
+      upper.appendChild(g);
+    });
+  }
+
+  /* ---- lower cabinet doors + drawers ---- */
+  const drawers = document.getElementById('lower-drawers');
+  const lowers  = document.getElementById('lower-cabs');
+  if (drawers && lowers){
+    drawers.innerHTML = '';
+    lowers.innerHTML = '';
+    const n = state.cabCounts.lower;
+    const bandX = 554, bandW = 660, gap = 16;
+    const w = (bandW - gap * (n - 1)) / n;
+    // drawers strip
+    for (let i = 0; i < n; i++){
+      const x = bandX + i * (w + gap);
+      const dw = document.createElementNS(SVG_NS, 'g');
+      dw.setAttribute('stroke', '#4a2e1c');
+      dw.setAttribute('stroke-width', '3');
+      dw.innerHTML = `
+        <rect x="${x}" y="534" width="${w}" height="46" rx="8" fill="url(#cabDoor)"/>
+        <rect x="${x + w / 2 - 50}" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>`;
+      drawers.appendChild(dw);
+    }
+    // doors (all wired to the shared 'lower' zone)
+    const lowerG = document.createElementNS(SVG_NS, 'g');
+    lowerG.setAttribute('class', 'interactive');
+    lowerG.id = 'zone-lower-doors';
+    let doorsHtml = '';
+    for (let i = 0; i < n; i++){
+      const x = bandX + i * (w + gap);
+      doorsHtml += `
+        <rect x="${x}" y="594" width="${w}" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+        <rect x="${x + 12}" y="606" width="${w - 24}" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+        <rect x="${x + 12}" y="606" width="${w - 24}" height="198" rx="7" fill="#3d2716" opacity=".14"/>
+        <rect x="${x + w / 2 - 42}" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>`;
+    }
+    doorsHtml += `
+      <g class="hover-badge">
+        <rect x="780" y="822" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+        <text id="lower-badge-text" x="890" y="842" font-size="13" fill="#f6ecd9" text-anchor="middle"></text>
+      </g>`;
+    lowerG.innerHTML = doorsHtml;
+    lowers.appendChild(lowerG);
+  }
+
+  // re-wire clicks for the freshly created zones
+  cabinetZoneKeys().forEach((zk, i) => {
+    svgClick('zone-cabinet-' + (i + 1), () => openZone(zk, 'titleCabinet' + (i + 1)));
+  });
+  svgClick('zone-lower-doors', () => openZone('lower', 'titleLower'));
+  refreshBadges();
+}
+
+
 
 /* ==================== modal framework ==================== */
 const overlay = document.getElementById('modal-overlay');
@@ -1263,16 +1699,95 @@ overlay.addEventListener('click', e => { if (e.target === overlay) closeModal();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+/* re-run the current modal builder with a CLEAN body â€” without this,
+   every +/âˆ’/âœ• click appended a duplicate copy of the list & form */
+function rerenderModal(){
+  modalBody.innerHTML = '';
+  if (currentModal) currentModal(modalBody);
+}
+const EXPIRY_WARN_DAYS = 7;   // amber warning starts this many days before expiry
+
 function expiryInfo(exp){
   if (!exp) return null;
   const today = new Date(); today.setHours(0,0,0,0);
   const d = new Date(exp + 'T00:00:00');
   if (isNaN(d)) return null;
   const diff = Math.round((d - today) / 86400000);
-  return { diff, text: diff < 0 ? t('expired') : `${t('expiryLabel')} ${exp}` };
+  let text = `${t('expiryLabel')} ${exp}`;
+  if (diff < 0) text = t('expired');
+  else if (diff <= EXPIRY_WARN_DAYS) text = t('expSoon', diff);
+  return { diff, text, warn: diff >= 0 && diff <= EXPIRY_WARN_DAYS, expired: diff < 0 };
 }
 
 /* ==================== item management UI ==================== */
+
+/* Malay <-> English kitchen synonyms: each inner array is ONE item.
+   Any of these names is treated as the same item, so adding
+   "Ayam Goreng" when "Fried Chicken" exists never duplicates it. */
+const ITEM_SYNONYMS = [
+  ['rice', 'beras', 'nasi'], ['flour', 'tepung'], ['rice flour', 'tepung beras'],
+  ['salt', 'garam'], ['sugar', 'gula'], ['oil', 'minyak', 'cooking oil'],
+  ['egg', 'eggs', 'telur'], ['onion', 'onions', 'bawang besar', 'bawang merah'],
+  ['garlic', 'bawang putih'], ['shallot', 'shallots', 'bawang kecil'],
+  ['chicken', 'ayam'], ['chicken (frozen)', 'ayam beku'],
+  ['fish', 'ikan'], ['fish (frozen)', 'ikan beku'],
+  ['shrimp', 'prawn', 'prawns', 'udang'], ['squid', 'sotong', 'cumi'],
+  ['crab', 'ketam'], ['beef', 'daging lembu', 'daging'], ['mutton', 'daging kambing'],
+  ['bread', 'roti'], ['biscuit', 'biscuits', 'biskut'], ['crackers', 'kraker', 'keropok'],
+  ['milk', 'susu'], ['butter', 'mentega'], ['cheese', 'keju'], ['yogurt', 'yogurt', 'yoghurt'],
+  ['coffee', 'kopi'], ['tea bags', 'tea', 'teh'], ['milo', 'milo', 'chocolate drink'],
+  ['noodle', 'noodles', 'mee', 'mi'], ['mee hoon', 'rice vermicelli', 'bihun'],
+  ['ketchup', 'tomato sauce', 'sos tomato'], ['chili sauce', 'sos cili', 'cili sos'],
+  ['soy sauce', 'kicap', 'sos kicap'], ['oyster sauce', 'sos tiram'],
+  ['coconut milk', 'santan'], ['potato', 'potatoes', 'kentang'],
+  ['carrot', 'carrots', 'lobak merah'], ['cucumber', 'timun'],
+  ['tomato', 'tomatoes', 'tomato'], ['cabbage', 'kubis'], ['spinach', 'bayam'],
+  ['mustard greens', 'sawi'], ['water spinach', 'kangkung'],
+  ['chili', 'chili powder', 'cili', 'cabe'], ['turmeric', 'kunyit'],
+  ['pepper', 'lada hitam'], ['cinnamon', 'kayu manis'], ['ginger', 'halia'],
+  ['lemongrass', 'serai'], ['galangal', 'lengkuas'], ['tamarind', 'asam'],
+  ['anchovies', 'ikan bilis'], ['dried shrimp', 'udang kering'],
+  ['sardines', 'sardin'], ['ice cream', 'ais krim'], ['apple', 'apples', 'epal'],
+  ['banana', 'bananas', 'pisang'], ['orange', 'oranges', 'limau', 'oren'],
+  ['mango', 'mangga'], ['papaya', 'betik'], ['watermelon', 'tembikai'],
+  ['pineapple', 'nanas'], ['beetroot', 'beet', 'ubi bit'],
+  ['spoon', 'sudu'], ['fork', 'garfu'], ['knife', 'pisau'],
+  ['chopsticks', 'penyepit', 'sepit'], ['ladle', 'senduk'],
+  ['spatula', 'spatula', 'sudip'], ['bowl', 'mangkuk'], ['plate', 'pinggan'],
+  ['cup', 'cawan'], ['glass', 'gelas'], ['pot', 'periuk'], ['pan', 'kuali'],
+  ['bean sprouts', 'taugeh'], ['peanuts', 'kacang tanah'],
+  ['mushroom', 'mushrooms', 'cendawan'], ['tofu', 'tauhu'],
+  ['vinegar', 'cuka'], ['msg', 'ajinomoto', 'perasa'],
+  ['cornstarch', 'tepung jagung'], ['baking soda', 'soda bikarbonat'],
+  ['cooking oil (bottle)', 'minyak masak'],
+  ['honey', 'madu'], ['jam', 'jeruk', 'serbuk'], ['peanut butter', 'mentega kacang'],
+  ['frozen food', 'makanan beku'], ['instant noodles', 'mi segera', 'mee segera'],
+  ['milk powder', 'susu tepung'], ['condensed milk', 'susu pekat'],
+  ['onions (red)', 'bawang merah besar']
+];
+
+/* canonical identity of an item name: lowercase, letters/digits/spaces only,
+   then mapped to its synonym group (if any). 'Sudu' === 'Spoon'. */
+function itemKey(name){
+  const n = (name || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return '';
+  for (const group of ITEM_SYNONYMS){
+    for (const w of group){
+      if (n === w || (n.length > 3 && n.includes(w)) || (w.length > 3 && w.includes(n)))
+        return group[0];
+    }
+  }
+  return n;
+}
+
+/* find an existing item in a zone whose name is the same item
+   (Malay or English) as `name`; returns it or null */
+function findDuplicateItem(zoneKey, name){
+  const key = itemKey(name);
+  if (!key) return null;
+  return (state.zones[zoneKey] || []).find(it => itemKey(it.name) === key) || null;
+}
+
 function renderZoneItems(container, zoneKey, extraRow){
   const items = state.zones[zoneKey] || [];
   const listEl = document.createElement('div');
@@ -1283,21 +1798,23 @@ function renderZoneItems(container, zoneKey, extraRow){
     const row = document.createElement('div');
     row.className = 'item-row';
     const ex = expiryInfo(it.exp);
+    if (ex && ex.expired) row.classList.add('row-expired');
+    else if (ex && ex.warn) row.classList.add('row-exp-soon');
     row.innerHTML = `
       <div class="item-name">${esc(it.name)}
-        ${ex ? `<span class="expiry ${ex.diff < 0 ? 'expired' : ''}">${ex.text}</span>` : ''}
+        ${ex ? `<span class="expiry ${ex.expired ? 'expired' : ex.warn ? 'exp-soon' : ''}">${ex.text}</span>` : ''}
       </div>
       <div class="qty-ctrl">
-        <button data-act="dec">−</button><span class="qty">${it.qty}</span><button data-act="inc">+</button>
+        <button data-act="dec">âˆ’</button><span class="qty">${it.qty}</span><button data-act="inc">+</button>
       </div>
-      <button class="item-del" data-act="del" title="✕">✕</button>`;
+      <button class="item-del" data-act="del" title="âœ•">âœ•</button>`;
     row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
       const act = btn.dataset.act;
       if (act === 'inc') it.qty++;
       if (act === 'dec') it.qty = Math.max(1, it.qty - 1);
       if (act === 'del') items.splice(idx, 1);
       saveState(); refreshBadges();
-      currentModal && currentModal(modalBody);
+      rerenderModal();
     }));
     listEl.appendChild(row);
     if (extraRow) extraRow(row, it, idx);
@@ -1316,9 +1833,16 @@ function renderZoneItems(container, zoneKey, extraRow){
     if (!name) { form.querySelector('.f-name').focus(); return; }
     const qty  = Math.max(1, parseInt(form.querySelector('.f-qty').value, 10) || 1);
     const exp  = form.querySelector('.f-date').value || null;
-    items.push({ name, qty, exp });
+    const dup = findDuplicateItem(zoneKey, name);
+    if (dup){
+      // same item already stored (Malay or English name) â€” merge qty instead
+      dup.qty += qty;
+      if (exp && !dup.exp) dup.exp = exp;
+    } else {
+      items.push({ name, qty, exp });
+    }
     saveState(); refreshBadges();
-    currentModal && currentModal(modalBody);
+    rerenderModal();
   });
   container.appendChild(form);
 }
@@ -1335,32 +1859,90 @@ function openFridge(){
     [['fridgeChilled','chilled'], ['fridgeFreezer','freezerSec']].forEach(([zone, labelKey]) => {
       const h = document.createElement('div');
       h.className = 'modal-subhead';
-      h.textContent = t(labelKey) + ' · ' + t('itemsLabel', zoneCount(zone));
+      h.textContent = t(labelKey) + ' Â· ' + t('itemsLabel', zoneCount(zone));
       body.appendChild(h);
       renderZoneItems(body, zone);
     });
   });
 }
 
-/* ==================== rename modal ==================== */
+/* ==================== rename + cabinet count modal ==================== */
 function openRename(){
   openModal(t('titleRename'), body => {
-    ['cabinet1','cabinet2','cabinet3','lower','tabletop','spicerack'].forEach(zone => {
+    body.innerHTML = '';   // this modal re-renders in place when counts change
+    /* --- add / remove cabinets --- */
+    [['upper','cabUpperTitle'], ['lower','cabLowerTitle']].forEach(([row, labelKey]) => {
+      const head = document.createElement('div');
+      head.className = 'modal-subhead';
+      head.textContent = t(labelKey) + ' (' + state.cabCounts[row] + ')';
+      body.appendChild(head);
+
+      const rowEl = document.createElement('div');
+      rowEl.className = 'rename-row';
+      const mkBtn = (txt, delta, disabled) => {
+        const b = document.createElement('button');
+        b.className = 'btn-wood';
+        b.textContent = txt;
+        b.disabled = !!disabled;
+        b.style.opacity = disabled ? '.45' : '';
+        b.addEventListener('click', () => {
+          const next = state.cabCounts[row] + delta;
+          const [min, max] = CAB_LIMITS[row];
+          if (next < min || next > max) return;
+          state.cabCounts[row] = next;
+          if (delta < 0 && row === 'upper'){
+            // merge the removed cabinet's items into the last remaining one
+            const removedZk = 'cabinet' + (next + 1);
+            const keepZk = 'cabinet' + next;
+            if (Array.isArray(state.zones[removedZk]) && state.zones[removedZk].length){
+              const keep = (state.zones[keepZk] = state.zones[keepZk] || []);
+              state.zones[removedZk].forEach(mv => {
+                const dup = keep.find(it => itemKey(it.name) === itemKey(mv.name));
+                if (dup) dup.qty += mv.qty; else keep.push(mv);
+              });
+            }
+            delete state.zones[removedZk];
+            delete state.labels[removedZk];
+          }
+          ensureCabinetZones();
+          saveState();
+          renderCabinets();
+          applyLang();
+          rerenderModal();
+        });
+        return b;
+      };
+      rowEl.appendChild(mkBtn(t('cabRemove'), -1, state.cabCounts[row] <= CAB_LIMITS[row][0]));
+      const count = document.createElement('span');
+      count.style.cssText = 'flex:0 0 auto;font-weight:bold;color:var(--wood-dark);min-width:40px;text-align:center;';
+      count.textContent = state.cabCounts[row];
+      rowEl.appendChild(count);
+      rowEl.appendChild(mkBtn(t('cabAdd'), 1, state.cabCounts[row] >= CAB_LIMITS[row][1]));
+      body.appendChild(rowEl);
+    });
+
+    const hint = document.createElement('div');
+    hint.className = 'empty-note';
+    hint.textContent = t('cabCountHint');
+    body.appendChild(hint);
+
+    /* --- rename labels (existing feature, unchanged) --- */
+    ['cabinet1','cabinet2','cabinet3','cabinet4','lower','tabletop','spicerack','utensils'].forEach(zone => {
+      if (zone.startsWith('cabinet') && zone !== 'lower'){
+        const i = parseInt(zone.replace('cabinet',''), 10);
+        if (i > state.cabCounts.upper) return;
+      }
       const row = document.createElement('div');
       row.className = 'rename-row';
       row.innerHTML = `<label>${t('renameLbl', zone)}</label>
-        <input type="text" value="${esc(state.labels[zone])}" data-zone="${zone}">`;
+        <input type="text" value="${esc(cabLabel(zone))}" data-zone="${zone}">`;
       row.querySelector('input').addEventListener('change', e => {
         const v = e.target.value.trim();
-        state.labels[zone] = v || DEFAULT_LABELS[zone];
-        saveState(); refreshBadges();
+        state.labels[zone] = v || DEFAULT_LABELS[zone] || zone;
+        saveState(); refreshBadges(); applyLang();
       });
       body.appendChild(row);
     });
-    const hint = document.createElement('div');
-    hint.className = 'empty-note';
-    hint.textContent = t('hintBuy');
-    body.appendChild(hint);
   });
 }
 
@@ -1385,31 +1967,34 @@ function openBuyList(){
           <input type="checkbox" ${it.done ? 'checked' : ''} data-act="check">
           <div class="item-name">${esc(it.name)}</div>
           <select class="move-sel" data-act="move">
-            <option value="">${t('done')} ▾</option>
+            <option value="">${t('done')} â–¾</option>
             <option value="fridgeChilled">${t('moveToFridgeCh')}</option>
             <option value="fridgeFreezer">${t('moveToFridgeFz')}</option>
-            <option value="cabinet1">${t('moveToCab1')}</option>
-            <option value="cabinet2">${t('moveToCab2')}</option>
-            <option value="cabinet3">${t('moveToCab3')}</option>
+            ${cabinetZoneKeys().map(zk => `<option value="${zk}">â†’ ${esc(cabLabel(zk))}</option>`).join('')}
             <option value="lower">${t('moveToLower')}</option>
             <option value="tabletop">${t('moveToTable')}</option>
+            <option value="utensils">${t('moveToUtensils')}</option>
           </select>
-          <button class="item-del" data-act="del">✕</button>`;
+          <button class="item-del" data-act="del">âœ•</button>`;
         row.querySelector('[data-act=check]').addEventListener('change', e => {
-          it.done = e.target.checked; saveState(); render();
+          it.done = e.target.checked; saveState(); syncBuyListToShared(); render();
         });
         row.querySelector('.move-sel').addEventListener('change', e => {
           const zone = e.target.value;
           if (!zone) return;
-          (state.zones[zone] = state.zones[zone] || [])
-            .push({ name: it.name, qty: 1, exp: null });
+          const dup = findDuplicateItem(zone, it.name);
+          if (dup){
+            dup.qty += 1;   // same item already in this storage (BM/EN) â€” merge
+          } else {
+            (state.zones[zone] = state.zones[zone] || []).push({ name: it.name, qty: 1, exp: null });
+          }
           state.buyList.splice(idx, 1);
-          saveState(); refreshBadges();
+          saveState(); syncBuyListToShared(); refreshBadges();
           render();
         });
         row.querySelector('.item-del').addEventListener('click', () => {
           state.buyList.splice(idx, 1);
-          saveState(); render();
+          saveState(); syncBuyListToShared(); render();
         });
         listEl.appendChild(row);
       });
@@ -1425,8 +2010,11 @@ function openBuyList(){
     form.querySelector('.btn-wood').addEventListener('click', () => {
       const name = form.querySelector('.f-name').value.trim();
       if (!name) { form.querySelector('.f-name').focus(); return; }
-      state.buyList.push({ name, done: false });
-      saveState(); render();
+      const key = itemKey(name);
+      const dup = state.buyList.find(b => itemKey(b.name) === key);
+      if (dup){ dup.done = false; }   // already on the list (BM/EN) â€” don't duplicate
+      else state.buyList.push({ name, done: false });
+      saveState(); syncBuyListToShared(); render();
     });
     body.appendChild(form);
   });
@@ -1441,14 +2029,99 @@ function openBuyList(){
      - my_kitchen_lang        (BM/EN toggle) */
 
 const RECIPE_APP_URL = '../../recipe_app.html';
-const RECIPE_SYNC_ZONES = {
-  cabinet1:'Cabinet 1', cabinet2:'Cabinet 2', cabinet3:'Cabinet 3',
-  lower:'Lower Cabinets', tabletop:'Table Top',
-  spicerack:'Spice Rack',
-  fridgeChilled:'Chilled', fridgeFreezer:'Freezer'
-};
 
+/* ==================== editable Today's Menu chalkboard ====================
+   The chalkboard menu is user-editable: click the board to open the
+   editor (title + one item per line), saved in state.menu. Lines that
+   start with "(" render small, like a chalk side-note. */
+const MENU_MAX_LINES = 5;
+
+function renderMenuBoard(){
+  const g = document.getElementById('menu-items');
+  if (!g) return;
+  while (g.firstChild) g.removeChild(g.firstChild);
+  const items = (state.menu.items || []).slice(0, MENU_MAX_LINES);
+  let y = 724;
+  items.forEach(line => {
+    const note = line.trim().startsWith('(');
+    const txt = document.createElementNS(SVG_NS, 'text');
+    txt.setAttribute('x', '168');
+    txt.setAttribute('y', String(y));
+    txt.setAttribute('font-size', note ? '11' : '14');
+    if (note) txt.setAttribute('fill', '#bcd9c4');
+    txt.setAttribute('opacity', note ? '1' : '.9');
+    txt.textContent = 'â€¢ ' + line.trim();
+    g.appendChild(txt);
+    y += note ? 20 : 24;
+  });
+}
+
+function openMenuEditor(){
+  openModal(t('titleMenu'), body => {
+    const titleRow = document.createElement('div');
+    titleRow.className = 'rename-row';
+    titleRow.innerHTML = `<label>${t('menuTitleLbl')}</label>`;
+    const titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.maxLength = 24;
+    titleInput.value = state.menu.title || '';
+    titleRow.appendChild(titleInput);
+    body.appendChild(titleRow);
+
+    const itemsHead = document.createElement('div');
+    itemsHead.className = 'modal-subhead';
+    itemsHead.textContent = t('menuItemsLbl');
+    body.appendChild(itemsHead);
+
+    const ta = document.createElement('textarea');
+    ta.rows = 6;
+    ta.style.cssText = 'width:100%;padding:10px;border:2px solid var(--wood-light);border-radius:9px;' +
+      'font-family:"Comic Sans MS","Segoe Print",cursive;font-size:.95rem;background:#fdf8e4;color:var(--ink);resize:vertical;';
+    ta.value = (state.menu.items || []).join('\n');
+    body.appendChild(ta);
+
+    const hint = document.createElement('div');
+    hint.className = 'empty-note';
+    hint.textContent = t('menuItemsHint');
+    body.appendChild(hint);
+
+    const actions = document.createElement('div');
+    actions.className = 'scan-actions';
+    const resetBtn = document.createElement('button');
+    resetBtn.className = 'btn-wood';
+    resetBtn.style.background = 'linear-gradient(180deg,#9c6844,#7a4e2e)';
+    resetBtn.textContent = t('menuReset');
+    resetBtn.addEventListener('click', () => {
+      state.menu = JSON.parse(JSON.stringify(DEFAULT_STATE.menu));
+      saveState(); applyLang(); renderMenuBoard();
+      rerenderModal();
+    });
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn-wood';
+    saveBtn.textContent = 'âœ… ' + t('menuSave');
+    saveBtn.addEventListener('click', () => {
+      state.menu.title = titleInput.value.trim();
+      state.menu.items = ta.value.split('\n')
+        .map(s => s.replace(/^[-â€¢*\s]+/, '').trim())
+        .filter(Boolean)
+        .slice(0, MENU_MAX_LINES);
+      saveState(); applyLang(); renderMenuBoard();
+      closeModal();
+    });
+    actions.appendChild(resetBtn);
+    actions.appendChild(saveBtn);
+    body.appendChild(actions);
+  });
+}
+
+function recipeSyncZones(){
+  const z = { lower:'Lower Cabinets', tabletop:'Table Top',
+    spicerack:'Spice Rack', fridgeChilled:'Chilled', fridgeFreezer:'Freezer' };
+  cabinetZoneKeys().forEach(zk => { z[zk] = cabLabel(zk); });
+  return z;
+}
 function syncInventoryForRecipeApp(){
+  const RECIPE_SYNC_ZONES = recipeSyncZones();
   try{
     const fridge = [], cabinets = {};
     window.__freezerNames = new Set(
@@ -1475,6 +2148,21 @@ function syncInventoryForRecipeApp(){
   }catch(e){}
 }
 
+/* Keep the shared buy-list key (read by the sibling apps' sticky notes)
+   in step with our own list so deletions here propagate everywhere.
+   Matching is by name+checked state; items removed on our side vanish
+   from the shared list instead of resurrecting on the next sync. */
+function syncBuyListToShared(){
+  try{
+    localStorage.setItem('kitchen_buy_list_fridge',
+      JSON.stringify((state.buyList || []).map((it, i) => ({
+        id: it.id || ('bl-' + i + '-' + it.name),
+        name: it.name,
+        checked: !!it.done
+      }))));
+  }catch(e){}
+}
+
 /* Pull the recipe app's shared buy list back into ours so the sticky
    note count stays accurate after "add missing to shopping list". */
 window.addEventListener('kitchen-buy-list-updated', () => {
@@ -1491,6 +2179,7 @@ window.addEventListener('kitchen-buy-list-updated', () => {
    have deleted or partially consumed items (cooking deduction), so
    matching by name keeps the kitchen view in sync with what was used. */
 function pullInventoryFromRecipeApp(){
+  const RECIPE_SYNC_ZONES = recipeSyncZones();
   try{
     const readQty = it => {
       if (typeof it.qty !== 'number' || it.qty <= 0) return 1;
@@ -1509,9 +2198,13 @@ function pullInventoryFromRecipeApp(){
       }catch(e){}
       if (zone === 'fridgeChilled' || zone === 'fridgeFreezer'){
         // freezer membership was recorded at sync time; after cooking
-        // deductions the surviving names still map back correctly
+        // deductions the surviving names still map back correctly.
+        // freezer names must be EXCLUDED from chilled, otherwise every
+        // sync/pull cycle duplicates them into the chilled zone
         const fz = window.__freezerNames || new Set();
-        items = items.filter(it => fz.has((it.name || '').toLowerCase()));
+        items = zone === 'fridgeFreezer'
+          ? items.filter(it => fz.has((it.name || '').toLowerCase()))
+          : items.filter(it => !fz.has((it.name || '').toLowerCase()));
       }
       state.zones[zone] = items.map(it => ({
         name: it.name || '?',
@@ -1521,12 +2214,12 @@ function pullInventoryFromRecipeApp(){
     });
     // buy list: merge the recipe app's shared list if it changed things
     const shared = JSON.parse(localStorage.getItem('kitchen_buy_list_fridge') || 'null');
-    if (Array.isArray(shared) && shared.length){
+    if (Array.isArray(shared)){
       state.buyList = shared
         .filter(it => it && it.name)
         .map(it => ({ name: it.name, done: !!it.checked }));
     }
-    saveState(); refreshBadges();
+    saveState(); refreshBadges(); syncBuyListToShared();
   }catch(e){}
 }
 
@@ -1542,20 +2235,172 @@ function openRecipes(){
   });
 }
 document.querySelector('.btn-recipes').addEventListener('click', openRecipes);
+document.getElementById('expiry-warn').addEventListener('click', openRecipes);
+
+/* ==================== expiry notification bell ====================
+   Bell button opens a centered notification card over a blurred
+   backdrop listing everything expiring within 7 days (or already
+   expired), grouped by storage: fridge / cabinets / spice rack. */
+const EXPIRY_NOTIFY_DAYS = EXPIRY_WARN_DAYS;
+let notifOpen = false;
+
+function collectExpiringItems(){
+  const groups = { fridge: [], cabinet: [], spice: [] };
+  const push = (group, zk, it, ex) => groups[group].push({ zone: zk, name: it.name, exp: it.exp, ex });
+  cabinetZoneKeys().forEach(zk => {
+    (state.zones[zk] || []).forEach(it => {
+      const ex = expiryInfo(it.exp);
+      if (ex && (ex.expired || ex.warn)) push('cabinet', zk, it, ex);
+    });
+  });
+  ['lower', 'tabletop'].forEach(zk => {
+    (state.zones[zk] || []).forEach(it => {
+      const ex = expiryInfo(it.exp);
+      if (ex && (ex.expired || ex.warn)) push('cabinet', zk, it, ex);
+    });
+  });
+  (state.zones.spicerack || []).forEach(it => {
+    const ex = expiryInfo(it.exp);
+    if (ex && (ex.expired || ex.warn)) push('spice', zk, it, ex);
+  });
+  ['fridgeChilled', 'fridgeFreezer'].forEach(zk => {
+    (state.zones[zk] || []).forEach(it => {
+      const ex = expiryInfo(it.exp);
+      if (ex && (ex.expired || ex.warn)) push('fridge', zk, it, ex);
+    });
+  });
+  return groups;
+}
+
+function expWhenText(ex){
+  if (ex.expired) return t('notifExpired');
+  if (ex.diff === 0) return t('notifToday');
+  if (ex.diff === 1) return t('notifTomorrow');
+  return t('notifInDays', ex.diff);
+}
+
+function renderNotificationCard(){
+  const body = document.getElementById('notif-body');
+  const title = document.getElementById('notif-title');
+  const groups = collectExpiringItems();
+  const flat = [...groups.fridge, ...groups.cabinet, ...groups.spice];
+  title.textContent = flat.length ? t('notifTitle', flat.length) : 'ðŸ”” ' + t('notifications');
+
+  const renderGroup = (labelKey, list) => {
+    if (!list.length) return '';
+    return `<div class="notif-group-head">${t(labelKey)} Â· ${list.length}</div>` +
+      list.map(it => `
+        <div class="notif-item ${it.ex.expired ? 'ni-expired' : 'ni-soon'}">
+          <span class="ni-icon">${it.ex.expired ? 'ðŸš¨' : 'â°'}</span>
+          <div class="ni-name">${esc(it.name)}
+            <span class="ni-when">${expWhenText(it.ex)} Â· ${esc(state.labels[it.zone] || it.zone)}</span>
+          </div>
+          <span class="ni-days">${it.ex.expired ? t('notifExpired') : t('notifUseFirst')}</span>
+        </div>`).join('');
+  };
+
+  if (!flat.length){
+    body.innerHTML = `<div class="notif-empty">${t('notifEmpty')}</div>`;
+  } else {
+    body.innerHTML =
+      renderGroup('notifGroupFridge', groups.fridge) +
+      renderGroup('notifGroupCabinet', groups.cabinet) +
+      renderGroup('notifGroupSpice', groups.spice);
+  }
+}
+
+function refreshBell(){
+  const groups = collectExpiringItems();
+  const n = groups.fridge.length + groups.cabinet.length + groups.spice.length;
+  const countEl = document.getElementById('bell-count');
+  const bellBtn = document.getElementById('btn-bell');
+  if (countEl) countEl.textContent = n || '';
+  if (bellBtn) bellBtn.classList.toggle('has-warn', n > 0);
+}
+
+function openNotifications(){
+  notifOpen = true;
+  renderNotificationCard();
+  document.getElementById('notif-blur').classList.add('open');
+}
+function closeNotifications(){
+  notifOpen = false;
+  document.getElementById('notif-blur').classList.remove('open');
+}
+document.getElementById('btn-bell').addEventListener('click', openNotifications);
+document.getElementById('notif-close-btn').addEventListener('click', closeNotifications);
+document.getElementById('notif-recipes-btn').addEventListener('click', () => {
+  closeNotifications();
+  openRecipes();
+});
+document.getElementById('notif-blur').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeNotifications();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && notifOpen) closeNotifications();
+});
+
+/* keep the bell count live: hook into refreshBadges by wrapping it */
+{
+  const _origRefreshBadges = refreshBadges;
+  refreshBadges = function(){
+    _origRefreshBadges.apply(this, arguments);
+    refreshBell();
+  };
+  refreshBell();
+}
+
+/* ==================== lamp on/off toggle ====================
+   Click the hanging lamp to switch it off/on. Toggling off darkens the
+   lamp shade, bulb and its warm glow pools (over the fridge and the
+   whole room backdrop). */
+let lampOn = true;
+function toggleLamp(){
+  lampOn = !lampOn;
+  const g = document.getElementById('zone-lamp');
+  if (g){
+    g.querySelectorAll('ellipse').forEach(el => {
+      const fill = el.getAttribute('fill') || '';
+      if (fill === 'url(#lampGlow)' || fill.startsWith('#ff')){
+        el.style.opacity = lampOn ? '' : '0.1';
+        el.style.transition = 'opacity .3s';
+      }
+    });
+    // shade stays visible but dimmed when the lamp is off
+    const shade = g.querySelector('path');
+    if (shade){
+      shade.style.filter = lampOn ? '' : 'brightness(.55)';
+      shade.style.transition = 'filter .3s';
+    }
+  }
+  // room-wide glow from the ceiling lamp (backdrop of the whole scene)
+  const roomGlow = document.querySelector('.scene > ellipse[fill="url(#lampGlow)"]');
+  if (roomGlow){
+    roomGlow.style.opacity = lampOn ? '' : '0.15';
+    roomGlow.style.transition = 'opacity .3s';
+  }
+  // darken the whole kitchen when the lamp is off
+  const dim = document.getElementById('room-dim');
+  if (dim) dim.style.opacity = lampOn ? '0' : '0.45';
+  // the lamp group only reacts to clicks when it is on â€” when it is off
+  // the user still needs to be able to click it to turn it back on,
+  // so the click handler stays active either way.
+}
 
 /* ==================== SVG click wiring ==================== */
 function svgClick(id, fn){
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', fn);
 }
-svgClick('zone-cabinet-1', () => openZone('cabinet1', 'titleCabinet1'));
-svgClick('zone-cabinet-2', () => openZone('cabinet2', 'titleCabinet2'));
-svgClick('zone-cabinet-3', () => openZone('cabinet3', 'titleCabinet3'));
 svgClick('zone-lower-doors', () => openZone('lower', 'titleLower'));
 svgClick('zone-custom-cabinets', openRename);
+svgClick('zone-lamp', toggleLamp);
 svgClick('zone-fridge', openFridge);
 svgClick('zone-spice-rack', () => openZone('spicerack', 'titleSpicerack'));
-document.querySelectorAll('#lower-unit > g.interactive').forEach(g => {
+svgClick('tabletop-rack', () => openZone('tabletop', 'titleTabletop'));
+svgClick('utensil-drawer', () => openZone('utensils', 'titleUtensils'));
+svgClick('zone-chalkboard', openMenuEditor);   // click the board to edit Today's Menu
+document.querySelectorAll('#lower-unit > g.interactive:not(#utensil-drawer)').forEach(g => {
   g.addEventListener('click', () => openZone('tabletop', 'titleTabletop'));
 });
 // sticky note "Buy List" lives inside zone-fridge; give it its own handler
@@ -1571,12 +2416,10 @@ document.querySelectorAll('#lower-unit > g.interactive').forEach(g => {
 
 /* ==================== AI Kitchen Scanner ==================== */
 const SCAN_ZONES = [
-  { zone: 'fridgeChilled', icon: '❄️' },
-  { zone: 'cabinet1',      icon: '🫙' },
-  { zone: 'cabinet2',      icon: '🫙' },
-  { zone: 'cabinet3',      icon: '🫙' },
-  { zone: 'lower',         icon: '🗄️' },
-  { zone: 'tabletop',      icon: '🍽️' }
+  { zone: 'fridgeChilled', icon: 'â„ï¸' },
+  ...cabinetZoneKeys().map(zk => ({ zone: zk, icon: 'ðŸ«™' })),
+  { zone: 'lower',         icon: 'ðŸ—„ï¸' },
+  { zone: 'tabletop',      icon: 'ðŸ½ï¸' }
 ];
 
 /* tiny keyword "AI": maps detected names to a storage zone */
@@ -1632,8 +2475,8 @@ function openScanner(){
     /* --- mode picker --- */
     const modes = document.createElement('div');
     modes.className = 'scan-mode-row';
-    [['food','📷', t('scanModeFood'), t('scanModeFoodDesc')],
-     ['receipt','🧾', t('scanModeReceipt'), t('scanModeReceiptDesc')]].forEach(([key, icon, label, desc]) => {
+    [['food','ðŸ“·', t('scanModeFood'), t('scanModeFoodDesc')],
+     ['receipt','ðŸ§¾', t('scanModeReceipt'), t('scanModeReceiptDesc')]].forEach(([key, icon, label, desc]) => {
       const b = document.createElement('div');
       b.className = 'scan-mode' + (scanMode === key ? ' active' : '');
       b.innerHTML = `<span class="scan-mode-icon">${icon}</span>${label}<span class="scan-mode-desc">${desc}</span>`;
@@ -1690,7 +2533,7 @@ function openScanner(){
     camBtnRow.className = 'scan-btn-row';
     const camBtn = document.createElement('button');
     camBtn.className = 'btn-wood';
-    camBtn.textContent = '🎥 ' + t('scanCamera');
+    camBtn.textContent = 'ðŸŽ¥ ' + t('scanCamera');
     camBtnRow.appendChild(camBtn);
     body.appendChild(camBtnRow);
 
@@ -1753,7 +2596,7 @@ function openScanner(){
         snapRow.style.cssText = 'position:absolute;left:0;right:0;bottom:10px;justify-content:center;';
         const snap = document.createElement('button');
         snap.className = 'btn-wood';
-        snap.textContent = '📸 ' + t('scanSnap');
+        snap.textContent = 'ðŸ“¸ ' + t('scanSnap');
         snap.addEventListener('click', snapAndScan);
         const close = document.createElement('button');
         close.className = 'btn-wood';
@@ -1763,7 +2606,7 @@ function openScanner(){
         camPanel.appendChild(snapRow);
       } catch(err){
         camStream = null;
-        camPanel.innerHTML = `<div class="cam-error">⚠️ ${t('scanCamFail')}</div>`;
+        camPanel.innerHTML = `<div class="cam-error">âš ï¸ ${t('scanCamFail')}</div>`;
         setTimeout(stopCam, 2500);
       }
     });
@@ -1777,7 +2620,7 @@ function openScanner(){
     demoRow.className = 'add-form';
     const demoBtn = document.createElement('button');
     demoBtn.className = 'btn-wood';
-    demoBtn.textContent = '✨ ' + t('scanDemoBtn');
+    demoBtn.textContent = 'âœ¨ ' + t('scanDemoBtn');
     demoBtn.addEventListener('click', () => {
       preview.style.display = 'none';
       runScanProgress(() => {
@@ -1831,12 +2674,18 @@ function openScanner(){
       rescanBtn.addEventListener('click', () => { found = null; currentModal(modalBody); });
       const saveBtn = document.createElement('button');
       saveBtn.className = 'btn-wood';
-      saveBtn.textContent = '✅ ' + t('scanSaveAll');
+      saveBtn.textContent = 'âœ… ' + t('scanSaveAll');
       saveBtn.addEventListener('click', () => {
         found.forEach(it => {
           const zone = SCAN_ZONES.some(z => z.zone === it.zone) ? it.zone : 'lower';
-          (state.zones[zone] = state.zones[zone] || [])
-            .push({ name: it.name.trim() || 'Item', qty: Math.max(1, it.qty | 0), exp: null });
+          const name = it.name.trim() || 'Item';
+          const qty  = Math.max(1, it.qty | 0);
+          const dup  = findDuplicateItem(zone, name);
+          if (dup){
+            dup.qty += qty;   // merge instead of duplicating (BM/EN names count as the same item)
+          } else {
+            (state.zones[zone] = state.zones[zone] || []).push({ name, qty, exp: null });
+          }
         });
         saveState(); refreshBadges(); applyLang();
         closeModal();
@@ -1866,8 +2715,8 @@ function openScanner(){
 
 /* ==================== real on-device detection ====================
    Food photos use TWO models combined for accuracy:
-     1. COCO-SSD      — finds WHERE objects are (multiple objects per photo)
-     2. MobileNet     — 1000-class ImageNet classifier, incl. real seafood
+     1. COCO-SSD      â€” finds WHERE objects are (multiple objects per photo)
+     2. MobileNet     â€” 1000-class ImageNet classifier, incl. real seafood
                         (crab, lobster, crayfish, octopus, salmon, eel...),
                         fruits & vegetables COCO lacks
    Strategy: classify the whole image with MobileNet, detect boxes with
@@ -2622,7 +3471,7 @@ async function scanDetectImage(imageUrl, mode){
   let birdSeen = false;
   for (const p of preds){
     if (CONTAINER_CLASSES.includes(p.class)){
-      // classify the box contents — e.g. a bowl of fish, a bottle of sauce
+      // classify the box contents â€” e.g. a bowl of fish, a bottle of sauce
       try {
         const crop = cropCanvas(img, p.bbox);
         const sub = await mn.classify(crop, 3);
@@ -2638,7 +3487,7 @@ async function scanDetectImage(imageUrl, mode){
   }
 
   // 3. poultry heuristic: no explicit food matched but a bird/dog-like object
-  //    dominates the frame AND the whole-image classify saw only non-food —
+  //    dominates the frame AND the whole-image classify saw only non-food â€”
   //    raw meat photos (chicken/beef/fish on a tray) commonly classify as
   //    these animals. Only apply when nothing food-specific was found.
   if (!results.size && (birdSeen || preds.some(p => p.class === 'dog'))){
@@ -2671,13 +3520,41 @@ document.querySelectorAll('.lang-toggle span').forEach(s => {
   s.addEventListener('click', () => {
     state.lang = s.dataset.lang;
     saveState(); applyLang(); refreshBadges();
-    if (currentModal) currentModal(modalBody);   // re-render open modal in new lang
+    rerenderModal();   // re-render open modal in new lang
   });
 });
 
+/* ==================== time-of-day window sky ====================
+   The louvre window shows the real current time of day:
+     06:00-11:59 morning   (soft default sky)
+     12:00-16:59 afternoon (same sky, slightly brighter sun shaft)
+     17:00-18:59 dusk      (orange/purple sunset)
+     19:00-05:59 night     (dark sky, moon + stars) */
+function applyWindowSky(){
+  const sky = document.getElementById('window-sky');
+  const nightG = document.getElementById('window-night');
+  if (!sky || !nightG) return;
+  const h = new Date().getHours();
+  if (h >= 19 || h < 6){                       // night
+    sky.setAttribute('fill', 'url(#skyNight)');
+    nightG.setAttribute('opacity', '1');
+  } else if (h >= 17){                         // dusk
+    sky.setAttribute('fill', 'url(#skyDusk)');
+    nightG.setAttribute('opacity', '0');
+  } else {                                     // morning / afternoon
+    sky.setAttribute('fill', 'url(#skyOut)');
+    nightG.setAttribute('opacity', '0');
+  }
+}
+
 /* ==================== init ==================== */
+renderCabinets();
 applyLang();
+renderMenuBoard();
 refreshBadges();
+applyWindowSky();
+// re-check the sky every 10 minutes so dusk/night roll over live
+setInterval(applyWindowSky, 10 * 60 * 1000);
 </script>
 
 </body>
