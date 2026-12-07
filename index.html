@@ -136,87 +136,6 @@
     color:var(--wood-dark);text-shadow:none;}
   .lang-toggle span:not(.active):hover{background:rgba(255,255,255,.12);}
 
-  /* ================= NOTIFICATION BELL + BLURRED OVERLAY ================= */
-  .btn-bell{
-    display:inline-flex;align-items:center;gap:8px;position:relative;
-    background:linear-gradient(180deg,#e3b269,#c9963f);
-    color:var(--wood-dark);font-weight:bold;font-size:.92rem;
-    border:2px solid rgba(255,250,240,.45);border-radius:999px;
-    padding:9px 22px;cursor:pointer;font-family:inherit;
-    box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.3), inset 0 -4px 6px rgba(0,0,0,.2);
-    transition:transform .15s,filter .15s;
-  }
-  .btn-bell:hover{filter:brightness(1.1);transform:translateY(-1px);}
-  .btn-bell .bell-count{
-    display:inline-flex;align-items:center;justify-content:center;
-    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
-    background:#b03030;color:#fff;font-size:.78rem;font-weight:bold;
-    box-shadow:0 2px 5px rgba(0,0,0,.35);
-  }
-  .btn-bell .bell-count:empty{display:none;}
-  /* full-screen blur layer â€” sits above the SVG (z-index 60, modal overlay is 100) */
-  .notif-blur{
-    position:fixed;inset:0;z-index:60;
-    background:rgba(23,17,11,.45);
-    backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);
-    display:flex;align-items:center;justify-content:center;
-    opacity:0;pointer-events:none;transition:opacity .25s;
-  }
-  .notif-blur.open{opacity:1;pointer-events:auto;}
-  /* the focused notification card, centered */
-  .notif-card{
-    width:min(560px,92vw);max-height:80vh;display:flex;flex-direction:column;
-    background:var(--white-soft);
-    border:4px solid var(--wood-mid);border-radius:20px;
-    box-shadow:0 22px 60px rgba(0,0,0,.6), inset 0 0 0 2px var(--golden);
-    overflow:hidden;
-    transform:scale(.92);transition:transform .25s;
-  }
-  .notif-blur.open .notif-card{transform:scale(1);}
-  .notif-head{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:14px 18px;color:var(--white-soft);
-    background:linear-gradient(180deg,#c9963f,#a9714b);
-    border-bottom:3px solid var(--golden);
-  }
-  .notif-head h2{font-size:1.1rem;letter-spacing:.4px;text-shadow:0 2px 2px rgba(0,0,0,.4);}
-  .notif-body{padding:14px 18px;overflow-y:auto;}
-  .notif-group-head{
-    display:flex;align-items:center;gap:8px;
-    font-size:.9rem;font-weight:bold;color:var(--wood-dark);
-    border-bottom:2px dashed var(--wood-light);padding-bottom:5px;margin:14px 0 8px;
-  }
-  .notif-group-head:first-child{margin-top:0;}
-  .notif-item{
-    display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:7px;
-    border-radius:10px;background:var(--cream);border:2px solid var(--wood-light);
-  }
-  .notif-item.ni-expired{background:#fee2e2;border-color:#dc2626;}
-  .notif-item.ni-soon{background:#fef3c7;border-color:#d97706;}
-  .notif-item .ni-icon{font-size:1.15rem;flex:0 0 auto;}
-  .notif-item .ni-name{flex:1;font-weight:bold;min-width:0;}
-  .notif-item .ni-name .ni-when{display:block;font-size:.74rem;font-weight:normal;}
-  .notif-item.ni-expired .ni-when{color:#b03030;font-weight:bold;}
-  .notif-item.ni-soon .ni-when{color:#b45309;font-weight:bold;}
-  .notif-item .ni-days{
-    flex:0 0 auto;font-size:.72rem;font-weight:bold;border-radius:999px;padding:3px 10px;color:#fff;
-  }
-  .notif-item.ni-expired .ni-days{background:#b03030;}
-  .notif-item.ni-soon .ni-days{background:#d97706;}
-  .notif-empty{color:#8a7a62;font-style:italic;font-size:.9rem;padding:8px 2px;}
-  .notif-foot{
-    padding:10px 18px;border-top:2px solid var(--wood-light);
-    display:flex;justify-content:flex-end;
-  }
-  /* gentle shake animation on the bell when there are warnings */
-  @keyframes bell-ring{
-    0%,100%{transform:rotate(0);}
-    20%{transform:rotate(14deg);}40%{transform:rotate(-12deg);}
-    60%{transform:rotate(8deg);}80%{transform:rotate(-6deg);}
-  }
-  .btn-bell.has-warn .bell-icon{display:inline-block;animation:bell-ring 1.2s ease-in-out infinite;}
-
   /* ================= SCENE ================= */
   .scene-wrap{
     padding:0;overflow:hidden;
@@ -273,22 +192,6 @@
   .item-row .item-name{flex:1;font-weight:bold;min-width:0;}
   .item-row .item-name .expiry{display:block;font-size:.72rem;font-weight:normal;color:#7a6a52;}
   .item-row .item-name .expiry.expired{color:#b03030;font-weight:bold;}
-  .item-row .item-name .expiry.exp-soon{color:#b45309;font-weight:bold;}
-  /* 7-day expiry warning rows: amber tint (soon) / red tint (expired) */
-  .item-row.row-exp-soon{background:#fef3c7;border-color:#d97706;}
-  .item-row.row-expired{background:#fee2e2;border-color:#dc2626;}
-  /* âš ï¸ expiry warning banner on the kitchen scene */
-  .expiry-warn-banner{
-    margin:10px 26px 0;padding:10px 16px;border-radius:12px;
-    background:#fef3c7;border:2px solid #d97706;color:#7c2d12;
-    font-weight:bold;font-size:.9rem;cursor:pointer;
-    box-shadow:0 4px 12px rgba(146,64,14,.25);
-  }
-  .expiry-warn-banner:hover{filter:brightness(1.03);}
-  .expiry-warn-banner .warn-count{
-    display:inline-block;background:#d97706;color:#fff;border-radius:999px;
-    padding:1px 9px;margin-right:8px;font-size:.85rem;
-  }
   .qty-ctrl{display:flex;align-items:center;gap:6px;}
   .qty-ctrl button{
     width:26px;height:26px;border-radius:8px;border:2px solid var(--wood-mid);
@@ -309,6 +212,7 @@
   .add-form input:focus{outline:none;border-color:var(--terracotta);}
   .add-form .f-name{flex:1;min-width:140px;}
   .add-form .f-qty{width:64px;}
+  .add-form .f-unit{width:92px;}
   .add-form .f-date{width:150px;}
   .btn-wood{
     background:linear-gradient(180deg,#d67e55,var(--terracotta-dk));color:var(--white-soft);
@@ -325,45 +229,73 @@
   .rename-row input{flex:1;padding:8px 10px;border:2px solid var(--wood-light);
     border-radius:9px;font-family:inherit;font-size:.9rem;background:#fff;color:var(--ink);}
 
+  /* ================= NOTIFICATION BELL + ALERT OVERLAY ================= */
+  .btn-notif{
+    display:inline-flex;align-items:center;gap:8px;position:relative;
+    background:linear-gradient(180deg,#e3b269,#c99a4a);
+    color:var(--wood-dark);font-weight:bold;font-size:.92rem;
+    border:2px solid rgba(255,250,240,.45);border-radius:999px;
+    padding:9px 20px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.15);
+    transition:transform .15s,filter .15s;
+  }
+  .btn-notif:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .notif-dot{
+    position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;
+    border-radius:999px;background:#c0392b;color:#fff;
+    border:2px solid rgba(255,250,240,.85);
+    font-size:.72rem;font-weight:bold;line-height:16px;text-align:center;
+    padding:0 4px;display:none;
+  }
+  .notif-dot.show{display:block;}
+  #notif-overlay{
+    position:fixed;inset:0;z-index:200;
+    background:rgba(23,17,11,.45);
+    backdrop-filter:blur(14px) saturate(.7);
+    -webkit-backdrop-filter:blur(14px) saturate(.7);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  #notif-overlay.open{opacity:1;pointer-events:auto;}
+  .notif-card{
+    width:min(520px,92vw);max-height:80vh;display:flex;flex-direction:column;
+    background:var(--white-soft);
+    border:4px solid var(--terracotta);border-radius:20px;
+    box-shadow:0 22px 60px rgba(0,0,0,.65), inset 0 0 0 2px var(--golden);
+    overflow:hidden;
+  }
+  .notif-card .notif-head{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 18px;background:linear-gradient(180deg,#d67e55,var(--terracotta-dk));
+    color:var(--white-soft);border-bottom:3px solid var(--golden);
+  }
+  .notif-card .notif-head .notif-bell{font-size:1.5rem;}
+  .notif-card .notif-head h2{font-size:1.1rem;letter-spacing:.4px;text-shadow:0 2px 2px rgba(0,0,0,.4);}
+  .notif-card .notif-body{padding:14px 18px;overflow-y:auto;}
+  .notif-msg{
+    text-align:center;font-weight:bold;color:var(--wood-dark);
+    font-size:1rem;padding:6px 4px 12px;
+  }
+  .notif-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:8px 12px;margin-bottom:8px;border-radius:12px;
+    border:2px solid var(--wood-light);background:var(--cream);
+  }
+  .notif-row.expired{border-color:#c0392b;background:#fdeaea;}
+  .notif-row.soon{border-color:#c99a4a;background:#fdf3d8;}
+  .notif-row .nr-name{flex:1;min-width:120px;font-weight:bold;color:var(--ink);}
+  .notif-row .nr-zone{font-size:.75rem;color:#7a6a52;background:#fff;
+    border:1.5px solid var(--wood-light);border-radius:8px;padding:3px 8px;}
+  .notif-row .nr-days{font-size:.8rem;font-weight:bold;padding:4px 10px;border-radius:999px;}
+  .notif-row.expired .nr-days{background:#c0392b;color:#fff;}
+  .notif-row.soon .nr-days{background:#e3b269;color:var(--wood-dark);}
+  .notif-empty{text-align:center;color:#8a7a62;font-style:italic;padding:14px 6px;}
+  .notif-actions{display:flex;justify-content:center;gap:12px;padding:0 18px 16px;}
+
   footer{
     text-align:center;font-size:.8rem;padding:14px;
     background:linear-gradient(180deg,#5b3a24,#4a2e1c);
     color:rgba(246,236,217,.85);border-top:3px solid #c98f56;
-  }
-
-  /* ================= MOBILE / PHONE (merged from UI phone.html) ================= */
-  @media (max-width: 768px) {
-    /* header: stack neatly, smaller text & buttons */
-    header{padding:10px 14px;gap:10px;}
-    .brand-badge{width:44px;height:44px;border-radius:14px;}
-    .brand-name{font-size:1.25rem;}
-    .header-center{min-width:0;order:3;flex-basis:100%;text-align:left;}
-    .header-subtitle{font-size:.85rem;}
-    .header-hint{font-size:.7rem;}
-    .btn-recipes,.btn-scanner,.btn-bell{font-size:.82rem;padding:7px 16px;}
-    .lang-toggle span{padding:6px 12px;font-size:.75rem;}
-
-    /* scene: keep details readable, allow horizontal swipe */
-    .scene-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .scene{min-width:900px;height:auto;display:block;}
-    /* hover-only hints don't apply on touch */
-    .hover-badge{display:none;}
-
-    /* modals & notification card fit narrow screens */
-    .modal{width:94vw;}
-    .notif-card{width:94vw;}
-    .expiry-warn-banner{margin:8px 14px 0;font-size:.82rem;}
-
-    /* scanner rows stack cleanly on narrow screens */
-    .scan-found-row{gap:6px;}
-
-    footer{font-size:.72rem;padding:10px 12px;}
-  }
-
-  /* very small phones */
-  @media (max-width: 420px) {
-    .scene{min-width:760px;}
-    .brand-name{font-size:1.1rem;}
   }
 </style>
 </head>
@@ -388,15 +320,13 @@
   </div>
 
   <div class="header-actions">
-    <button class="btn-bell" id="btn-bell" title="Expiry notifications">
-      <span class="bell-icon">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5b3a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
-        </svg>
-      </span>
-      <span data-i18n="notifications">Notifications</span>
-      <span class="bell-count" id="bell-count"></span>
+    <button class="btn-notif" id="btn-notif">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5b3a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/>
+        <path d="M10 19a2.2 2.2 0 0 0 4 0"/>
+      </svg>
+      <span data-i18n="notifBtn">Alerts</span>
+      <span class="notif-dot" id="notif-dot">0</span>
     </button>
     <button class="btn-recipes">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round">
@@ -805,8 +735,12 @@
   <text id="menu-title" x="244" y="694" font-size="17" font-weight="bold" fill="#f2ecd2" text-anchor="middle"
     font-family="'Comic Sans MS','Segoe Print',cursive" opacity=".92">Today's Menu</text>
   <line x1="162" y1="702" x2="326" y2="702" stroke="#f2ecd2" stroke-width="1.5" stroke-dasharray="5 5" opacity=".5"/>
-  <!-- menu lines are generated by renderMenuBoard() from the editable menu state -->
-  <g id="menu-items" font-family="'Comic Sans MS','Segoe Print',cursive" fill="#f2ecd2"></g>
+  <g font-family="'Comic Sans MS','Segoe Print',cursive" fill="#f2ecd2">
+    <text x="168" y="724" font-size="14" opacity=".9">â€¢ Nasi Lemak</text>
+    <text x="168" y="748" font-size="14" opacity=".9">â€¢ Ayam Goreng</text>
+    <text x="168" y="772" font-size="14" opacity=".9">â€¢ Sayur Sup</text>
+    <text x="168" y="792" font-size="11" fill="#bcd9c4">(teh ais!)</text>
+  </g>
   <!-- chalk ledge -->
   <rect x="140" y="808" width="208" height="10" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="176" y="800" width="26" height="7" rx="2" fill="#f2ecd2" transform="rotate(-6 189 803)"/>
@@ -828,8 +762,16 @@
   <!-- upper cabinets are generated by renderCabinets() based on user count -->
   <g id="upper-cabs"></g>
 
-  <!-- open shelf between hanging cabinets and counter (kept empty) -->
+  <!-- open shelf between hanging cabinets and counter: 2 small jars + bowl -->
   <rect x="548" y="336" width="672" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <g class="interactive">
+    <path d="M600 336 v-52 q0 -6 6 -6 h44 q6 0 6 6 v52z" fill="#d9b06a" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="596" y="272" width="64" height="10" rx="4" fill="#8a5a35"/>
+    <path d="M680 336 v-46 q0 -6 6 -6 h40 q6 0 6 6 v46z" fill="#c98f56" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="676" y="278" width="60" height="10" rx="4" fill="#8a5a35"/>
+    <path d="M760 336 a26 14 0 0 0 52 0z" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3"/>
+    <path d="M760 336 a26 6 0 0 0 52 0" fill="#8fbf9c" stroke="#4a2e1c" stroke-width="2"/>
+  </g>
 </g>
 
 <!-- ================= CENTER: LOWER CABINET + COUNTERTOP ================= -->
@@ -1050,21 +992,22 @@
 </svg>
 </div>
 
-<!-- âš ï¸ 7-day expiry warning banner (filled/hidden by refreshBadges) -->
-<div id="expiry-warn" class="expiry-warn-banner" style="display:none"></div>
-
 <footer>My Kitchen Â© 2026 â€” Kitchen &amp; Pantry Digital Organizer Â· Static UI (hover-ready, tiada backend)</footer>
 
-<!-- âš ï¸ EXPIRY NOTIFICATION: blurred backdrop + centered card -->
-<div class="notif-blur" id="notif-blur">
-  <div class="notif-card" role="dialog" aria-modal="true">
+<!-- ===================== EXPIRY NOTIFICATION OVERLAY (centered, blurred backdrop) ===================== -->
+<div id="notif-overlay">
+  <div class="notif-card" role="alertdialog" aria-modal="true">
     <div class="notif-head">
-      <h2 id="notif-title">âš ï¸</h2>
-      <button class="modal-close" id="notif-close-btn">âœ•</button>
+      <span class="notif-bell">ðŸ””</span>
+      <h2 id="notif-title">Expiry Alerts</h2>
+      <button class="modal-close" id="notif-close-btn" style="position:absolute;right:14px;">âœ•</button>
     </div>
-    <div class="notif-body" id="notif-body"></div>
-    <div class="notif-foot">
-      <button class="btn-wood" id="notif-recipes-btn">ðŸ¥˜</button>
+    <div class="notif-body">
+      <div class="notif-msg" id="notif-msg">â€”</div>
+      <div id="notif-rows"></div>
+    </div>
+    <div class="notif-actions">
+      <button class="btn-wood" id="notif-ok-btn">OK</button>
     </div>
   </div>
 </div>
@@ -1157,10 +1100,6 @@ const DEFAULT_STATE = {
     { name: 'Cooking oil', done: false },
     { name: 'Eggs',        done: false }
   ],
-  menu: {
-    title: '',                  // '' = use the i18n default ("Today's Menu")
-    items: ['Nasi Lemak', 'Ayam Goreng', 'Sayur Sup', '(teh ais!)']
-  },
   lang: 'en'
 };
 
@@ -1172,8 +1111,6 @@ function loadState(){
     const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
     Object.assign(s, saved);
     s.labels = { ...DEFAULT_LABELS, ...(saved.labels || {}) };
-    s.menu = { ...DEFAULT_STATE.menu, ...(saved.menu || {}) };
-    if (!Array.isArray(s.menu.items)) s.menu.items = DEFAULT_STATE.menu.items.slice();
     s.cabCounts = { ...DEFAULT_CAB_COUNTS, ...(saved.cabCounts || {}) };
     s.cabCounts.upper = Math.min(CAB_LIMITS.upper[1], Math.max(CAB_LIMITS.upper[0], s.cabCounts.upper | 0));
     s.cabCounts.lower = Math.min(CAB_LIMITS.lower[1], Math.max(CAB_LIMITS.lower[0], s.cabCounts.lower | 0));
@@ -1181,11 +1118,7 @@ function loadState(){
     for (let i = s.cabCounts.upper + 1; i <= CAB_LIMITS.upper[1]; i++){
       const zk = 'cabinet' + i;
       if (Array.isArray(s.zones[zk]) && s.zones[zk].length){
-        const keep = (s.zones['cabinet' + s.cabCounts.upper] = s.zones['cabinet' + s.cabCounts.upper] || []);
-        s.zones[zk].forEach(mv => {
-          const dup = keep.find(it => itemKey(it.name) === itemKey(mv.name));
-          if (dup) dup.qty += mv.qty; else keep.push(mv);
-        });
+        (s.zones['cabinet' + s.cabCounts.upper] = s.zones['cabinet' + s.cabCounts.upper] || []).push(...s.zones[zk]);
       }
       delete s.zones[zk];
       delete s.labels[zk];
@@ -1227,10 +1160,9 @@ const I18N = {
     titleFridge: 'Peti Sejuk', titleBuy: 'Senarai Belian', titleRename: 'Ubah Suai Kabinet',
     chilled: 'Bahagian Sejuk (4Â°C)', freezerSec: 'Bahagian Beku (-18Â°C)',
     addPlaceholder: 'Nama itemâ€¦', addQty: 'Kuanti', addDate: 'Tarikh luput', addBtn: '+ Tambah',
+    unitLabel: 'Unit',
     items: 'item', itemsPlural: 'item', noItems: 'Tiada item. Tambah satu di bawah.',
     expiry: 'Luput', expired: 'Luput!',
-    expSoon: (d) => d === 0 ? 'Luput hari ini!' : d === 1 ? 'Luput esok!' : `Luput dalam ${d} hari`,
-    warnBanner: (n) => `âš ï¸ ${n} item akan luput dalam 7 hari â€” gunakan segera! Klik Resipi untuk cadangan masakan.`,
     renameLbl: (k) => ({
       cabinet1:'Label Kabinet 1', cabinet2:'Label Kabinet 2', cabinet3:'Label Kabinet 3',
       lower:'Label Kabinet Bawah', tabletop:'Label Ruang Meja', spicerack:'Label Rak Rempah',
@@ -1274,25 +1206,17 @@ const I18N = {
     cabUpperTitle: 'Kabinet Atas', cabLowerTitle: 'Kabinet Bawah',
     cabCountHint: 'Tambah atau buang kabinet. Item kabinet yang dibuang dipindahkan ke kabinet terakhir.',
     cabAdd: '+ Kabinet', cabRemove: 'âˆ’ Kabinet',
-    notifications: 'Notifikasi',
-    notifTitle: (n) => `${n} Barangan Hampir Luput`,
-    notifGroupFridge: 'ðŸ§Š Peti Sejuk',
-    notifGroupCabinet: 'ðŸ—„ï¸ Kabinet',
-    notifGroupSpice: 'ðŸ§‚ Rak Rempah / Kondimen',
-    notifEmpty: 'Tiada barangan hampir luput. Semua selamat! âœ…',
-    notifExpired: 'Telah luput',
-    notifToday: 'Luput hari ini',
-    notifTomorrow: 'Luput esok',
-    notifInDays: (d) => `Luput dalam ${d} hari`,
-    notifUseFirst: 'Guna dulu',
-    notifViewRecipes: 'ðŸ¥˜ Lihat Resipi (guna bahan hampir luput)',
-    titleMenu: 'Menu Hari Ini â€” Sunting',
-    menuTitleLbl: 'Tajuk papan (kosongkan untuk lalai)',
-    menuItemsLbl: 'Item menu (satu setiap baris)',
-    menuItemsHint: 'Baris bermula dengan "(" dipaparkan kecil seperti nota.',
-    menuSave: 'Simpan Menu',
-    menuReset: 'Set Semula Lalai',
-    menuHint: 'Klik papan menu untuk sunting'
+    notifBtn: 'Amaran',
+    notifTitle: 'Amaran Tarikh Luput',
+    notifMsgSome: (n) => n + ' barangan hampir atau telah luput!',
+    notifMsgNone: 'Semua barangan masih selamat. Tiada amaran luput.',
+    notifExpired: 'LUPUT',
+    notifDaysLeft: (d) => d === 1 ? '1 hari lagi' : d + ' hari lagi',
+    notifZoneFridgeCh: 'Peti Sejuk (Sejuk)', notifZoneFridgeFz: 'Peti Sejuk (Beku)',
+    notifZoneCab1: 'Kabinet 1', notifZoneCab2: 'Kabinet 2', notifZoneCab3: 'Kabinet 3',
+    notifZoneLower: 'Kabinet Bawah', notifZoneTable: 'Ruang Meja',
+    notifZoneSpice: 'Rak Rempah', notifZoneUtensils: 'Laci Peralatan',
+    notifOk: 'OK'
   },
   en: {
     brand: 'My Kitchen',
@@ -1316,10 +1240,9 @@ const I18N = {
     titleFridge: 'Fridge', titleBuy: 'Buy List', titleRename: 'Custom Cabinets',
     chilled: 'Chilled (4Â°C)', freezerSec: 'Freezer (-18Â°C)',
     addPlaceholder: 'Item nameâ€¦', addQty: 'Qty', addDate: 'Expiry date', addBtn: '+ Add',
+    unitLabel: 'Unit',
     items: 'items', itemsPlural: 'items', noItems: 'No items. Add one below.',
     expiry: 'Exp', expired: 'Expired!',
-    expSoon: (d) => d === 0 ? 'Expires today!' : d === 1 ? 'Expires tomorrow!' : `Expires in ${d} day${d === 1 ? '' : 's'}`,
-    warnBanner: (n) => `âš ï¸ ${n} item${n === 1 ? '' : 's'} expiring within 7 days â€” use them soon! Click Recipes for cooking suggestions.`,
     renameLbl: (k) => ({
       cabinet1:'Cabinet 1 label', cabinet2:'Cabinet 2 label', cabinet3:'Cabinet 3 label',
       lower:'Lower Cabinets label', tabletop:'Table Top label', spicerack:'Spice Rack label',
@@ -1363,25 +1286,17 @@ const I18N = {
     cabUpperTitle: 'Upper Cabinets', cabLowerTitle: 'Lower Cabinets',
     cabCountHint: 'Add or remove cabinets. Items from removed cabinets move to the last remaining one.',
     cabAdd: '+ Cabinet', cabRemove: 'âˆ’ Cabinet',
-    notifications: 'Notifications',
-    notifTitle: (n) => `${n} Item${n === 1 ? '' : 's'} Expiring Soon`,
-    notifGroupFridge: 'ðŸ§Š Fridge',
-    notifGroupCabinet: 'ðŸ—„ï¸ Cabinets',
-    notifGroupSpice: 'ðŸ§‚ Spice Rack / Condiments',
-    notifEmpty: 'Nothing is expiring soon. All safe! âœ…',
-    notifExpired: 'Expired',
-    notifToday: 'Expires today',
-    notifTomorrow: 'Expires tomorrow',
-    notifInDays: (d) => `Expires in ${d} day${d === 1 ? '' : 's'}`,
-    notifUseFirst: 'Use first',
-    notifViewRecipes: 'ðŸ¥˜ View Recipes (use expiring items)',
-    titleMenu: "Today's Menu â€” Edit",
-    menuTitleLbl: 'Board title (leave empty for default)',
-    menuItemsLbl: 'Menu items (one per line)',
-    menuItemsHint: 'Lines starting with "(" are shown small as a note.',
-    menuSave: 'Save Menu',
-    menuReset: 'Reset to Default',
-    menuHint: 'Click the menu board to edit'
+    notifBtn: 'Alerts',
+    notifTitle: 'Expiry Alerts',
+    notifMsgSome: (n) => n + ' item(s) are expiring soon or already expired!',
+    notifMsgNone: 'All items are safe. No expiry warnings.',
+    notifExpired: 'EXPIRED',
+    notifDaysLeft: (d) => d === 1 ? '1 day left' : d + ' days left',
+    notifZoneFridgeCh: 'Fridge (Chilled)', notifZoneFridgeFz: 'Fridge (Freezer)',
+    notifZoneCab1: 'Cabinet 1', notifZoneCab2: 'Cabinet 2', notifZoneCab3: 'Cabinet 3',
+    notifZoneLower: 'Lower Cabinets', notifZoneTable: 'Table Top',
+    notifZoneSpice: 'Spice Rack', notifZoneUtensils: 'Utensil Drawer',
+    notifOk: 'OK'
   }
 };
 function t(key, ...args){
@@ -1399,13 +1314,14 @@ function applyLang(){
     recipes:          [document.querySelector('.btn-recipes'),       t('recipes')],
     lowerBadge:       [document.getElementById('lower-badge-text'),  t('lower')],
     spiceRackLabel:   [document.getElementById('spice-rack-label'),  t('spiceRack')],
-    menuTitle:        [document.getElementById('menu-title'),        (state.menu && state.menu.title) || t('todayMenu')],
+    menuTitle:        [document.getElementById('menu-title'),        t('todayMenu')],
     buyNote1:         [document.getElementById('buy-note-1'),        t('buy')],
     buyNote2:         [document.getElementById('buy-note-2'),        t('list')],
     freezerText:      [document.getElementById('freezer-text'),      t('freezer')],
     footerText:       [document.querySelector('footer'),             t('footer')],
     customCabText:    [document.getElementById('custom-cab-text'),   t('customCabinets')],
-    scannerBtn:       [document.querySelector('.btn-scanner [data-i18n]'), t('scanner')]
+    scannerBtn:       [document.querySelector('.btn-scanner [data-i18n]'), t('scanner')],
+    notifBtn:         [document.querySelector('.btn-notif [data-i18n]'),  t('notifBtn')]
   };  for (const [el, txt] of Object.values(map)){
     if (!el) continue;
     if (el === document.querySelector('.btn-recipes')){
@@ -1428,6 +1344,7 @@ function applyLang(){
 /* ==================== counts & badges ==================== */
 function zoneCount(z){ return (state.zones[z] || []).length; }
 function refreshBadges(){
+  refreshNotifBadge();
   renderTabletopRack();
   renderUtensilDrawer();
   const map = { fridge: ['badge-count-fridge', zoneCount('fridgeChilled') + zoneCount('fridgeFreezer')] };
@@ -1454,31 +1371,6 @@ function refreshBadges(){
           { duration: 450, easing: 'ease-out' }
         );
       }
-    }
-  }
-  // âš ï¸ 7-day expiry warning banner: count items expiring within 7 days
-  // across every zone (excluding utensils, which have no expiry)
-  const warnEl = document.getElementById('expiry-warn');
-  if (warnEl){
-    const soon = [];
-    Object.keys(state.zones).forEach(zk => {
-      if (zk === 'utensils') return;
-      (state.zones[zk] || []).forEach(it => {
-        const ex = expiryInfo(it.exp);
-        if (ex && (ex.expired || ex.warn)) soon.push({ name: it.name, zone: zk, ex });
-      });
-    });
-    if (soon.length){
-      warnEl.style.display = '';
-      warnEl.innerHTML =
-        `<span class="warn-count">${soon.length}</span>` + esc(t('warnBanner', soon.length)) +
-        `<div style="font-weight:normal;font-size:.78rem;margin-top:4px;">` +
-        soon.slice(0, 6).map(s =>
-          `â€¢ ${esc(s.name)} â€” ${esc(s.ex.text)}`).join(' &nbsp;Â·&nbsp; ') +
-        (soon.length > 6 ? ` â€¦ +${soon.length - 6}` : '') + `</div>`;
-    } else {
-      warnEl.style.display = 'none';
-      warnEl.innerHTML = '';
     }
   }
 }
@@ -1732,87 +1624,60 @@ function rerenderModal(){
   modalBody.innerHTML = '';
   if (currentModal) currentModal(modalBody);
 }
-const EXPIRY_WARN_DAYS = 7;   // amber warning starts this many days before expiry
-
 function expiryInfo(exp){
   if (!exp) return null;
   const today = new Date(); today.setHours(0,0,0,0);
   const d = new Date(exp + 'T00:00:00');
   if (isNaN(d)) return null;
   const diff = Math.round((d - today) / 86400000);
-  let text = `${t('expiryLabel')} ${exp}`;
-  if (diff < 0) text = t('expired');
-  else if (diff <= EXPIRY_WARN_DAYS) text = t('expSoon', diff);
-  return { diff, text, warn: diff >= 0 && diff <= EXPIRY_WARN_DAYS, expired: diff < 0 };
+  return { diff, text: diff < 0 ? t('expired') : `${t('expiryLabel')} ${exp}` };
 }
 
 /* ==================== item management UI ==================== */
 
-/* Malay <-> English kitchen synonyms: each inner array is ONE item.
-   Any of these names is treated as the same item, so adding
-   "Ayam Goreng" when "Fried Chicken" exists never duplicates it. */
-const ITEM_SYNONYMS = [
-  ['rice', 'beras', 'nasi'], ['flour', 'tepung'], ['rice flour', 'tepung beras'],
-  ['salt', 'garam'], ['sugar', 'gula'], ['oil', 'minyak', 'cooking oil'],
-  ['egg', 'eggs', 'telur'], ['onion', 'onions', 'bawang besar', 'bawang merah'],
-  ['garlic', 'bawang putih'], ['shallot', 'shallots', 'bawang kecil'],
-  ['chicken', 'ayam'], ['chicken (frozen)', 'ayam beku'],
-  ['fish', 'ikan'], ['fish (frozen)', 'ikan beku'],
-  ['shrimp', 'prawn', 'prawns', 'udang'], ['squid', 'sotong', 'cumi'],
-  ['crab', 'ketam'], ['beef', 'daging lembu', 'daging'], ['mutton', 'daging kambing'],
-  ['bread', 'roti'], ['biscuit', 'biscuits', 'biskut'], ['crackers', 'kraker', 'keropok'],
-  ['milk', 'susu'], ['butter', 'mentega'], ['cheese', 'keju'], ['yogurt', 'yogurt', 'yoghurt'],
-  ['coffee', 'kopi'], ['tea bags', 'tea', 'teh'], ['milo', 'milo', 'chocolate drink'],
-  ['noodle', 'noodles', 'mee', 'mi'], ['mee hoon', 'rice vermicelli', 'bihun'],
-  ['ketchup', 'tomato sauce', 'sos tomato'], ['chili sauce', 'sos cili', 'cili sos'],
-  ['soy sauce', 'kicap', 'sos kicap'], ['oyster sauce', 'sos tiram'],
-  ['coconut milk', 'santan'], ['potato', 'potatoes', 'kentang'],
-  ['carrot', 'carrots', 'lobak merah'], ['cucumber', 'timun'],
-  ['tomato', 'tomatoes', 'tomato'], ['cabbage', 'kubis'], ['spinach', 'bayam'],
-  ['mustard greens', 'sawi'], ['water spinach', 'kangkung'],
-  ['chili', 'chili powder', 'cili', 'cabe'], ['turmeric', 'kunyit'],
-  ['pepper', 'lada hitam'], ['cinnamon', 'kayu manis'], ['ginger', 'halia'],
-  ['lemongrass', 'serai'], ['galangal', 'lengkuas'], ['tamarind', 'asam'],
-  ['anchovies', 'ikan bilis'], ['dried shrimp', 'udang kering'],
-  ['sardines', 'sardin'], ['ice cream', 'ais krim'], ['apple', 'apples', 'epal'],
-  ['banana', 'bananas', 'pisang'], ['orange', 'oranges', 'limau', 'oren'],
-  ['mango', 'mangga'], ['papaya', 'betik'], ['watermelon', 'tembikai'],
-  ['pineapple', 'nanas'], ['beetroot', 'beet', 'ubi bit'],
-  ['spoon', 'sudu'], ['fork', 'garfu'], ['knife', 'pisau'],
-  ['chopsticks', 'penyepit', 'sepit'], ['ladle', 'senduk'],
-  ['spatula', 'spatula', 'sudip'], ['bowl', 'mangkuk'], ['plate', 'pinggan'],
-  ['cup', 'cawan'], ['glass', 'gelas'], ['pot', 'periuk'], ['pan', 'kuali'],
-  ['bean sprouts', 'taugeh'], ['peanuts', 'kacang tanah'],
-  ['mushroom', 'mushrooms', 'cendawan'], ['tofu', 'tauhu'],
-  ['vinegar', 'cuka'], ['msg', 'ajinomoto', 'perasa'],
-  ['cornstarch', 'tepung jagung'], ['baking soda', 'soda bikarbonat'],
-  ['cooking oil (bottle)', 'minyak masak'],
-  ['honey', 'madu'], ['jam', 'jeruk', 'serbuk'], ['peanut butter', 'mentega kacang'],
-  ['frozen food', 'makanan beku'], ['instant noodles', 'mi segera', 'mee segera'],
-  ['milk powder', 'susu tepung'], ['condensed milk', 'susu pekat'],
-  ['onions (red)', 'bawang merah besar']
+/* ---- unit catalogue (shown in the add-item dropdown) ----
+   value = unit code understood by kitchen_units.js (KU) when present;
+   grouped via optgroup label. {dim:'count'} items behave like before. */
+const UNIT_LIST = [
+  { value:'pcs',      en:'pcs (pieces)',       bm:'pcs (biji)' },
+  { value:'pack',     en:'pack',               bm:'pakej' },
+  { value:'tin',      en:'tin / can',          bm:'tin' },
+  { value:'bottle',   en:'bottle',             bm:'botol' },
+  { value:'box',      en:'box',                bm:'kotak' },
+  { value:'tray',     en:'tray',               bm:'bakul / ekor' },
+  { value:'bunch',    en:'bunch',              bm:'ikat' },
+  { value:'handful',  en:'handful',            bm:'genggam' },
+  { value:'slice',    en:'slice',              bm:'hirisan' },
+  { value:'clove',    en:'clove',              bm:'ulas' },
+  { value:'cup',      en:'cup',                bm:'cawan' },
+  { value:'tbsp',     en:'tablespoon',         bm:'senduk makan' },
+  { value:'tsp',      en:'teaspoon',           bm:'senduk teh' },
+  { value:'g',        en:'gram (g)',           bm:'gram (g)' },
+  { value:'kg',       en:'kilogram (kg)',      bm:'kilogram (kg)' },
+  { value:'ml',       en:'millilitre (ml)',    bm:'mililiter (ml)' },
+  { value:'l',        en:'litre (L)',          bm:'liter (L)' }
 ];
 
-/* canonical identity of an item name: lowercase, letters/digits/spaces only,
-   then mapped to its synonym group (if any). 'Sudu' === 'Spoon'. */
-function itemKey(name){
-  const n = (name || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!n) return '';
-  for (const group of ITEM_SYNONYMS){
-    for (const w of group){
-      if (n === w || (n.length > 3 && n.includes(w)) || (w.length > 3 && w.includes(n)))
-        return group[0];
-    }
-  }
-  return n;
+function unitOptionLabel(u, lang){
+  return lang === 'bm' ? u.bm : u.en;
+}
+/* display suffix for an item, e.g. "2 kg" / "3 pcs"; "" for no unit */
+function unitSuffix(it){
+  if (!it || !it.unit) return '';
+  return (typeof KU !== 'undefined' && KU.UNITS[KU.norm(it.unit)]) ? ' ' + it.unit : ' ' + it.unit;
 }
 
-/* find an existing item in a zone whose name is the same item
-   (Malay or English) as `name`; returns it or null */
-function findDuplicateItem(zoneKey, name){
-  const key = itemKey(name);
-  if (!key) return null;
-  return (state.zones[zoneKey] || []).find(it => itemKey(it.name) === key) || null;
+/* merge an incoming qty+unit into an existing item:
+   - same (or convertible) unit: add in the item's unit, e.g. 0.5 kg + 500 g -> 1 kg
+   - incompatible units (kg vs pcs): keep as raw quantity add */
+function mergeQuantities(item, qty, unit){
+  if (!unit && !item.unit){ item.qty += qty; return; }
+  if (unit && item.unit && typeof KU !== 'undefined'){
+    const conv = KU.convert(qty, unit, item.unit);
+    if (conv != null){ item.qty += conv; return; }
+  }
+  item.qty += qty;
+  if (!item.unit) item.unit = unit;
 }
 
 function renderZoneItems(container, zoneKey, extraRow){
@@ -1825,14 +1690,12 @@ function renderZoneItems(container, zoneKey, extraRow){
     const row = document.createElement('div');
     row.className = 'item-row';
     const ex = expiryInfo(it.exp);
-    if (ex && ex.expired) row.classList.add('row-expired');
-    else if (ex && ex.warn) row.classList.add('row-exp-soon');
     row.innerHTML = `
       <div class="item-name">${esc(it.name)}
-        ${ex ? `<span class="expiry ${ex.expired ? 'expired' : ex.warn ? 'exp-soon' : ''}">${ex.text}</span>` : ''}
+        ${ex ? `<span class="expiry ${ex.diff < 0 ? 'expired' : ''}">${ex.text}</span>` : ''}
       </div>
       <div class="qty-ctrl">
-        <button data-act="dec">âˆ’</button><span class="qty">${it.qty}</span><button data-act="inc">+</button>
+        <button data-act="dec">âˆ’</button><span class="qty">${esc(String(it.qty) + unitSuffix(it))}</span><button data-act="inc">+</button>
       </div>
       <button class="item-del" data-act="del" title="âœ•">âœ•</button>`;
     row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
@@ -1852,22 +1715,35 @@ function renderZoneItems(container, zoneKey, extraRow){
   form.className = 'add-form';
   form.innerHTML = `
     <input class="f-name" type="text" placeholder="${t('addPlaceholder')}">
-    <input class="f-qty"  type="number" min="1" value="1" title="${t('addQty')}">
+    <input class="f-qty"  type="number" min="0" step="any" value="1" title="${t('addQty')}">
+    <select class="f-unit" title="${t('unitLabel')}">
+      ${UNIT_LIST.map(u => `<option value="${u.value}">${esc(unitOptionLabel(u, state.lang))}</option>`).join('')}
+    </select>
     <input class="f-date" type="date" title="${t('addDate')}">
     <button class="btn-wood">${t('addBtn')}</button>`;
+  const readQtyUnit = () => {
+    const q = parseFloat(form.querySelector('.f-qty').value);
+    const qty = (isNaN(q) || q <= 0) ? 1 : q;
+    const unit = form.querySelector('.f-unit').value;
+    return { qty, unit: unit === 'pcs' ? '' : unit };
+  };
   form.querySelector('.btn-wood').addEventListener('click', () => {
     const name = form.querySelector('.f-name').value.trim();
     if (!name) { form.querySelector('.f-name').focus(); return; }
-    const qty  = Math.max(1, parseInt(form.querySelector('.f-qty').value, 10) || 1);
+    const { qty, unit } = readQtyUnit();
     const exp  = form.querySelector('.f-date').value || null;
-    const dup = findDuplicateItem(zoneKey, name);
+    /* BMâ†”EN duplicate guard: "Ayam" merges into existing "Chicken", etc.
+       Same-name items with a compatible unit merge by converted quantity
+       (0.5 kg + 500 g -> 1 kg); incompatible units stack as separate qty. */
+    const dup = findExistingItem(name);
     if (dup){
-      // same item already stored (Malay or English name) â€” merge qty instead
-      dup.qty += qty;
-      if (exp && !dup.exp) dup.exp = exp;
-    } else {
-      items.push({ name, qty, exp });
+      mergeQuantities(dup.item, qty, unit);
+      if (exp && (!dup.item.exp || exp < dup.item.exp)) dup.item.exp = exp;
+      saveState(); refreshBadges();
+      rerenderModal();
+      return;
     }
+    items.push({ name, qty, unit, exp });
     saveState(); refreshBadges();
     rerenderModal();
   });
@@ -1922,11 +1798,7 @@ function openRename(){
             const removedZk = 'cabinet' + (next + 1);
             const keepZk = 'cabinet' + next;
             if (Array.isArray(state.zones[removedZk]) && state.zones[removedZk].length){
-              const keep = (state.zones[keepZk] = state.zones[keepZk] || []);
-              state.zones[removedZk].forEach(mv => {
-                const dup = keep.find(it => itemKey(it.name) === itemKey(mv.name));
-                if (dup) dup.qty += mv.qty; else keep.push(mv);
-              });
+              (state.zones[keepZk] = state.zones[keepZk] || []).push(...state.zones[removedZk]);
             }
             delete state.zones[removedZk];
             delete state.labels[removedZk];
@@ -2009,11 +1881,13 @@ function openBuyList(){
         row.querySelector('.move-sel').addEventListener('change', e => {
           const zone = e.target.value;
           if (!zone) return;
-          const dup = findDuplicateItem(zone, it.name);
+          /* BMâ†”EN duplicate guard: merge into an existing matching item */
+          const dup = findExistingItem(it.name);
           if (dup){
-            dup.qty += 1;   // same item already in this storage (BM/EN) â€” merge
+            dup.item.qty += 1;
           } else {
-            (state.zones[zone] = state.zones[zone] || []).push({ name: it.name, qty: 1, exp: null });
+            (state.zones[zone] = state.zones[zone] || [])
+              .push({ name: it.name, qty: 1, exp: null });
           }
           state.buyList.splice(idx, 1);
           saveState(); syncBuyListToShared(); refreshBadges();
@@ -2037,10 +1911,11 @@ function openBuyList(){
     form.querySelector('.btn-wood').addEventListener('click', () => {
       const name = form.querySelector('.f-name').value.trim();
       if (!name) { form.querySelector('.f-name').focus(); return; }
-      const key = itemKey(name);
-      const dup = state.buyList.find(b => itemKey(b.name) === key);
-      if (dup){ dup.done = false; }   // already on the list (BM/EN) â€” don't duplicate
-      else state.buyList.push({ name, done: false });
+      /* BMâ†”EN duplicate guard: "Gula" won't be added when "Sugar" is listed */
+      const canon = canonicalItemName(name);
+      const dup = state.buyList.find(b => canonicalItemName(b.name) === canon);
+      if (dup){ dup.done = false; }
+      else { state.buyList.push({ name, done: false }); }
       saveState(); syncBuyListToShared(); render();
     });
     body.appendChild(form);
@@ -2055,91 +1930,7 @@ function openBuyList(){
      - cabinet_app_v1_<zone>  (per-cabinet items)
      - my_kitchen_lang        (BM/EN toggle) */
 
-const RECIPE_APP_URL = '../../recipe_app.html';
-
-/* ==================== editable Today's Menu chalkboard ====================
-   The chalkboard menu is user-editable: click the board to open the
-   editor (title + one item per line), saved in state.menu. Lines that
-   start with "(" render small, like a chalk side-note. */
-const MENU_MAX_LINES = 5;
-
-function renderMenuBoard(){
-  const g = document.getElementById('menu-items');
-  if (!g) return;
-  while (g.firstChild) g.removeChild(g.firstChild);
-  const items = (state.menu.items || []).slice(0, MENU_MAX_LINES);
-  let y = 724;
-  items.forEach(line => {
-    const note = line.trim().startsWith('(');
-    const txt = document.createElementNS(SVG_NS, 'text');
-    txt.setAttribute('x', '168');
-    txt.setAttribute('y', String(y));
-    txt.setAttribute('font-size', note ? '11' : '14');
-    if (note) txt.setAttribute('fill', '#bcd9c4');
-    txt.setAttribute('opacity', note ? '1' : '.9');
-    txt.textContent = 'â€¢ ' + line.trim();
-    g.appendChild(txt);
-    y += note ? 20 : 24;
-  });
-}
-
-function openMenuEditor(){
-  openModal(t('titleMenu'), body => {
-    const titleRow = document.createElement('div');
-    titleRow.className = 'rename-row';
-    titleRow.innerHTML = `<label>${t('menuTitleLbl')}</label>`;
-    const titleInput = document.createElement('input');
-    titleInput.type = 'text';
-    titleInput.maxLength = 24;
-    titleInput.value = state.menu.title || '';
-    titleRow.appendChild(titleInput);
-    body.appendChild(titleRow);
-
-    const itemsHead = document.createElement('div');
-    itemsHead.className = 'modal-subhead';
-    itemsHead.textContent = t('menuItemsLbl');
-    body.appendChild(itemsHead);
-
-    const ta = document.createElement('textarea');
-    ta.rows = 6;
-    ta.style.cssText = 'width:100%;padding:10px;border:2px solid var(--wood-light);border-radius:9px;' +
-      'font-family:"Comic Sans MS","Segoe Print",cursive;font-size:.95rem;background:#fdf8e4;color:var(--ink);resize:vertical;';
-    ta.value = (state.menu.items || []).join('\n');
-    body.appendChild(ta);
-
-    const hint = document.createElement('div');
-    hint.className = 'empty-note';
-    hint.textContent = t('menuItemsHint');
-    body.appendChild(hint);
-
-    const actions = document.createElement('div');
-    actions.className = 'scan-actions';
-    const resetBtn = document.createElement('button');
-    resetBtn.className = 'btn-wood';
-    resetBtn.style.background = 'linear-gradient(180deg,#9c6844,#7a4e2e)';
-    resetBtn.textContent = t('menuReset');
-    resetBtn.addEventListener('click', () => {
-      state.menu = JSON.parse(JSON.stringify(DEFAULT_STATE.menu));
-      saveState(); applyLang(); renderMenuBoard();
-      rerenderModal();
-    });
-    const saveBtn = document.createElement('button');
-    saveBtn.className = 'btn-wood';
-    saveBtn.textContent = 'âœ… ' + t('menuSave');
-    saveBtn.addEventListener('click', () => {
-      state.menu.title = titleInput.value.trim();
-      state.menu.items = ta.value.split('\n')
-        .map(s => s.replace(/^[-â€¢*\s]+/, '').trim())
-        .filter(Boolean)
-        .slice(0, MENU_MAX_LINES);
-      saveState(); applyLang(); renderMenuBoard();
-      closeModal();
-    });
-    actions.appendChild(resetBtn);
-    actions.appendChild(saveBtn);
-    body.appendChild(actions);
-  });
-}
+const RECIPE_APP_URL = 'IlmuCode - My_Refigerator/recipe.html';
 
 function recipeSyncZones(){
   const z = { lower:'Lower Cabinets', tabletop:'Table Top',
@@ -2195,9 +1986,15 @@ function syncBuyListToShared(){
 window.addEventListener('kitchen-buy-list-updated', () => {
   try{
     const shared = JSON.parse(localStorage.getItem('kitchen_buy_list_fridge') || '[]');
-    state.buyList = shared
-      .filter(it => it && it.name)
-      .map(it => ({ name: it.name, done: !!it.checked }));
+    /* BMâ†”EN duplicate guard: incoming items matching an existing entry
+       (same food, different language) are dropped, not duplicated */
+    const list = [];
+    shared.filter(it => it && it.name).forEach(it => {
+      const canon = canonicalItemName(it.name);
+      if (!list.some(b => canonicalItemName(b.name) === canon))
+        list.push({ name: it.name, done: !!it.checked });
+    });
+    state.buyList = list;
     saveState(); refreshBadges();
   }catch(e){}
 });
@@ -2233,11 +2030,16 @@ function pullInventoryFromRecipeApp(){
           ? items.filter(it => fz.has((it.name || '').toLowerCase()))
           : items.filter(it => !fz.has((it.name || '').toLowerCase()));
       }
-      state.zones[zone] = items.map(it => ({
-        name: it.name || '?',
-        qty: readQty(it),
-        exp: it.expiry || null
-      }));
+      state.zones[zone] = [];
+      items.forEach(it => {
+        const nm = it.name || '?';
+        /* BMâ†”EN duplicate guard: a synced item that matches existing stock
+           under another name ("Ayam" vs "Chicken") merges qty instead */
+        const canon = canonicalItemName(nm);
+        const dup = state.zones[zone].find(x => canonicalItemName(x.name) === canon);
+        if (dup){ dup.qty += readQty(it); if (it.expiry && (!dup.exp || it.expiry < dup.exp)) dup.exp = it.expiry; }
+        else state.zones[zone].push({ name: nm, qty: readQty(it), exp: it.expiry || null });
+      });
     });
     // buy list: merge the recipe app's shared list if it changed things
     const shared = JSON.parse(localStorage.getItem('kitchen_buy_list_fridge') || 'null');
@@ -2262,120 +2064,6 @@ function openRecipes(){
   });
 }
 document.querySelector('.btn-recipes').addEventListener('click', openRecipes);
-document.getElementById('expiry-warn').addEventListener('click', openRecipes);
-
-/* ==================== expiry notification bell ====================
-   Bell button opens a centered notification card over a blurred
-   backdrop listing everything expiring within 7 days (or already
-   expired), grouped by storage: fridge / cabinets / spice rack. */
-const EXPIRY_NOTIFY_DAYS = EXPIRY_WARN_DAYS;
-let notifOpen = false;
-
-function collectExpiringItems(){
-  const groups = { fridge: [], cabinet: [], spice: [] };
-  const push = (group, zk, it, ex) => groups[group].push({ zone: zk, name: it.name, exp: it.exp, ex });
-  cabinetZoneKeys().forEach(zk => {
-    (state.zones[zk] || []).forEach(it => {
-      const ex = expiryInfo(it.exp);
-      if (ex && (ex.expired || ex.warn)) push('cabinet', zk, it, ex);
-    });
-  });
-  ['lower', 'tabletop'].forEach(zk => {
-    (state.zones[zk] || []).forEach(it => {
-      const ex = expiryInfo(it.exp);
-      if (ex && (ex.expired || ex.warn)) push('cabinet', zk, it, ex);
-    });
-  });
-  (state.zones.spicerack || []).forEach(it => {
-    const ex = expiryInfo(it.exp);
-    if (ex && (ex.expired || ex.warn)) push('spice', zk, it, ex);
-  });
-  ['fridgeChilled', 'fridgeFreezer'].forEach(zk => {
-    (state.zones[zk] || []).forEach(it => {
-      const ex = expiryInfo(it.exp);
-      if (ex && (ex.expired || ex.warn)) push('fridge', zk, it, ex);
-    });
-  });
-  return groups;
-}
-
-function expWhenText(ex){
-  if (ex.expired) return t('notifExpired');
-  if (ex.diff === 0) return t('notifToday');
-  if (ex.diff === 1) return t('notifTomorrow');
-  return t('notifInDays', ex.diff);
-}
-
-function renderNotificationCard(){
-  const body = document.getElementById('notif-body');
-  const title = document.getElementById('notif-title');
-  const groups = collectExpiringItems();
-  const flat = [...groups.fridge, ...groups.cabinet, ...groups.spice];
-  title.textContent = flat.length ? t('notifTitle', flat.length) : 'ðŸ”” ' + t('notifications');
-
-  const renderGroup = (labelKey, list) => {
-    if (!list.length) return '';
-    return `<div class="notif-group-head">${t(labelKey)} Â· ${list.length}</div>` +
-      list.map(it => `
-        <div class="notif-item ${it.ex.expired ? 'ni-expired' : 'ni-soon'}">
-          <span class="ni-icon">${it.ex.expired ? 'ðŸš¨' : 'â°'}</span>
-          <div class="ni-name">${esc(it.name)}
-            <span class="ni-when">${expWhenText(it.ex)} Â· ${esc(state.labels[it.zone] || it.zone)}</span>
-          </div>
-          <span class="ni-days">${it.ex.expired ? t('notifExpired') : t('notifUseFirst')}</span>
-        </div>`).join('');
-  };
-
-  if (!flat.length){
-    body.innerHTML = `<div class="notif-empty">${t('notifEmpty')}</div>`;
-  } else {
-    body.innerHTML =
-      renderGroup('notifGroupFridge', groups.fridge) +
-      renderGroup('notifGroupCabinet', groups.cabinet) +
-      renderGroup('notifGroupSpice', groups.spice);
-  }
-}
-
-function refreshBell(){
-  const groups = collectExpiringItems();
-  const n = groups.fridge.length + groups.cabinet.length + groups.spice.length;
-  const countEl = document.getElementById('bell-count');
-  const bellBtn = document.getElementById('btn-bell');
-  if (countEl) countEl.textContent = n || '';
-  if (bellBtn) bellBtn.classList.toggle('has-warn', n > 0);
-}
-
-function openNotifications(){
-  notifOpen = true;
-  renderNotificationCard();
-  document.getElementById('notif-blur').classList.add('open');
-}
-function closeNotifications(){
-  notifOpen = false;
-  document.getElementById('notif-blur').classList.remove('open');
-}
-document.getElementById('btn-bell').addEventListener('click', openNotifications);
-document.getElementById('notif-close-btn').addEventListener('click', closeNotifications);
-document.getElementById('notif-recipes-btn').addEventListener('click', () => {
-  closeNotifications();
-  openRecipes();
-});
-document.getElementById('notif-blur').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeNotifications();
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && notifOpen) closeNotifications();
-});
-
-/* keep the bell count live: hook into refreshBadges by wrapping it */
-{
-  const _origRefreshBadges = refreshBadges;
-  refreshBadges = function(){
-    _origRefreshBadges.apply(this, arguments);
-    refreshBell();
-  };
-  refreshBell();
-}
 
 /* ==================== lamp on/off toggle ====================
    Click the hanging lamp to switch it off/on. Toggling off darkens the
@@ -2426,7 +2114,6 @@ svgClick('zone-fridge', openFridge);
 svgClick('zone-spice-rack', () => openZone('spicerack', 'titleSpicerack'));
 svgClick('tabletop-rack', () => openZone('tabletop', 'titleTabletop'));
 svgClick('utensil-drawer', () => openZone('utensils', 'titleUtensils'));
-svgClick('zone-chalkboard', openMenuEditor);   // click the board to edit Today's Menu
 document.querySelectorAll('#lower-unit > g.interactive:not(#utensil-drawer)').forEach(g => {
   g.addEventListener('click', () => openZone('tabletop', 'titleTabletop'));
 });
@@ -2462,6 +2149,114 @@ function scanSuggestZone(name){
     if (r.words.some(w => n.includes(w))) return r.zone;
   }
   return 'lower'; // default: dry storage
+}
+
+/* ==================== BM â†” EN duplicate detection ====================
+   The same ingredient typed in Malay must not duplicate the English
+   entry (e.g. "Ayam" vs "Chicken"). canonicalItemName() strips pack
+   sizes / qualifiers, singularises, then maps known BMâ†”EN pairs to a
+   single canonical English name. */
+const SAME_ITEM_MAP = {
+  'chicken':       ['ayam'],
+  'fish':          ['ikan'],
+  'prawn':         ['udang', 'shrimp'],
+  'squid':         ['sotong'],
+  'anchovy':       ['ikan bilis'],
+  'beef':          ['daging lembu'],
+  'meat':          ['daging'],
+  'mustard greens':['sawi'],
+  'spinach':       ['bayam'],
+  'water spinach': ['kangkung'],
+  'cabbage':       ['kobi', 'kubis'],
+  'carrot':        ['lobak'],
+  'tomato':        ['tomat'],
+  'cucumber':      ['timun'],
+  'onion':         ['bawang merah'],
+  'garlic':        ['bawang putih'],
+  'potato':        ['kentang'],
+  'sweet potato':  ['ubi'],
+  'pumpkin':       ['labu'],
+  'ginger':        ['halia'],
+  'turmeric':      ['kunyit'],
+  'chili':         ['cili', 'cabai', 'chilli'],
+  'bread':         ['roti'],
+  'banana':        ['pisang'],
+  'apple':         ['epal'],
+  'orange':        ['oren', 'limau'],
+  'mango':         ['mangga'],
+  'papaya':        ['betik'],
+  'watermelon':    ['tembikai'],
+  'pineapple':     ['nanas'],
+  'coconut':       ['kelapa'],
+  'durian':        ['durian'],
+  'milk':          ['susu'],
+  'cheese':        ['keju'],
+  'butter':        ['mentega'],
+  'egg':           ['telur'],
+  'yogurt':        ['yogurt', 'yoghurt'],
+  'sugar':         ['gula'],
+  'salt':          ['garam'],
+  'flour':         ['tepung'],
+  'rice':          ['beras', 'nasi'],
+  'honey':         ['madu'],
+  'jam':           ['selai'],
+  'soy sauce':     ['kicap', 'sos soya'],
+  'oyster sauce':  ['sos tiram'],
+  'chili sauce':   ['sos cili'],
+  'vinegar':       ['cuka'],
+  'cooking oil':   ['minyak masak', 'minyak'],
+  'tea':           ['teh'],
+  'coffee':        ['kopi'],
+  'noodle':        ['mee', 'mi'],
+  'rice noodle':   ['mihun', 'bihun', 'mee hoon'],
+  'biscuit':       ['biskut', 'bingkas'],
+  'cracker':       ['keropok'],
+  'chocolate':     ['coklat'],
+  'peanut':        ['kacang'],
+  'tamarind':      ['asam'],
+  'lime':          ['limau nipis']
+};
+
+function singularizeWord(w){
+  return w
+    .replace(/ies$/, 'y')
+    .replace(/(ses|xes|zes|ches|shes|oes)$/, '')
+    .replace(/s$/, '');
+}
+
+function canonicalItemName(raw){
+  let n = String(raw || '').toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')                                    // "(frozen)" etc.
+    .replace(/\b\d+(\.\d+)?\s*(kg|g|gram|ml|l|liter|litre|pcs|biji|pack|pakej|ekor|tray|tin|can|bottle|botol|kotak)\b/g, ' ')
+    .replace(/\b(frozen|sejuk|beku|fresh|segar|canned|whole|besar|kecil|large|small|medium|sedang|organic|sliced|dihiris|powder|serbuk)\b/g, ' ')
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!n) return '';
+  n = n.split(' ').map(singularizeWord).join(' ');
+  // exact match against any alias
+  for (const [canon, aliases] of Object.entries(SAME_ITEM_MAP)){
+    const cands = [canon, ...aliases].map(a => a.split(' ').map(singularizeWord).join(' '));
+    if (cands.includes(n)) return canon;
+  }
+  // multi-word containment: "sauce kicap manis" still matches "kicap"
+  for (const [canon, aliases] of Object.entries(SAME_ITEM_MAP)){
+    const hit = [canon, ...aliases].some(a => a.includes(' ') && (n.includes(a) || a.includes(n)));
+    if (hit) return canon;
+  }
+  return n;
+}
+
+/* find an existing kitchen item that is the same food under a different
+   language/wording; returns { zone, idx, item } or null */
+function findExistingItem(name){
+  const canon = canonicalItemName(name);
+  if (!canon) return null;
+  for (const zk of Object.keys(state.zones)){
+    const arr = state.zones[zk] || [];
+    const idx = arr.findIndex(it => canonicalItemName(it.name) === canon);
+    if (idx !== -1) return { zone: zk, idx, item: arr[idx] };
+  }
+  return null;
 }
 
 /* demo catalogue used by the Demo Scan button */
@@ -2704,14 +2499,16 @@ function openScanner(){
       saveBtn.textContent = 'âœ… ' + t('scanSaveAll');
       saveBtn.addEventListener('click', () => {
         found.forEach(it => {
-          const zone = SCAN_ZONES.some(z => z.zone === it.zone) ? it.zone : 'lower';
-          const name = it.name.trim() || 'Item';
-          const qty  = Math.max(1, it.qty | 0);
-          const dup  = findDuplicateItem(zone, name);
+          const nm = it.name.trim() || 'Item';
+          const qty = Math.max(1, it.qty | 0);
+          /* BMâ†”EN duplicate guard: merge scanned items into existing stock */
+          const dup = findExistingItem(nm);
           if (dup){
-            dup.qty += qty;   // merge instead of duplicating (BM/EN names count as the same item)
+            mergeQuantities(dup.item, qty, it.unit || '');
           } else {
-            (state.zones[zone] = state.zones[zone] || []).push({ name, qty, exp: null });
+            const zone = SCAN_ZONES.some(z => z.zone === it.zone) ? it.zone : 'lower';
+            (state.zones[zone] = state.zones[zone] || [])
+              .push({ name: nm, qty, unit: it.unit || '', exp: null });
           }
         });
         saveState(); refreshBadges(); applyLang();
@@ -3574,11 +3371,104 @@ function applyWindowSky(){
   }
 }
 
+/* ==================== expiry notification alerts ====================
+   Scans fridge (chilled + freezer), cabinets (upper/lower) and the
+   spice/condiment rack for items that are expired or expiring soon
+   (within EXPIRY_WARN_DAYS). Shows a centered warning card over a
+   blurred, dimmed backdrop; the rest of the page loses focus. */
+const EXPIRY_WARN_DAYS = 7;
+
+const NOTIF_ZONE_LABEL_KEY = {
+  fridgeChilled: 'notifZoneFridgeCh', fridgeFreezer: 'notifZoneFridgeFz',
+  cabinet1: 'notifZoneCab1', cabinet2: 'notifZoneCab2', cabinet3: 'notifZoneCab3',
+  lower: 'notifZoneLower', tabletop: 'notifZoneTable',
+  spicerack: 'notifZoneSpice', utensils: 'notifZoneUtensils'
+};
+// if the user renamed a cabinet, prefer their custom label
+function notifZoneLabel(zk){
+  if (state.labels && state.labels[zk] && DEFAULT_LABELS[zk] !== state.labels[zk])
+    return state.labels[zk];
+  return t(NOTIF_ZONE_LABEL_KEY[zk] || zk);
+}
+
+function collectExpiringItems(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const out = [];
+  Object.keys(state.zones).forEach(zk => {
+    (state.zones[zk] || []).forEach(it => {
+      if (!it.exp) return;
+      const d = new Date(it.exp + 'T00:00:00');
+      if (isNaN(d)) return;
+      const days = Math.round((d - today) / 86400000);
+      if (days <= EXPIRY_WARN_DAYS)
+        out.push({ zone: zk, name: it.name, exp: it.exp, days });
+    });
+  });
+  // most urgent first: expired, then fewest days left
+  out.sort((a, b) => a.days - b.days);
+  return out;
+}
+
+function refreshNotifBadge(){
+  const dot = document.getElementById('notif-dot');
+  if (!dot) return;
+  const n = collectExpiringItems().length;
+  dot.textContent = n;
+  dot.classList.toggle('show', n > 0);
+}
+
+function renderNotifOverlay(){
+  const items = collectExpiringItems();
+  const msg  = document.getElementById('notif-msg');
+  const rows = document.getElementById('notif-rows');
+  const title = document.getElementById('notif-title');
+  const okBtn = document.getElementById('notif-ok-btn');
+  title.textContent = t('notifTitle');
+  okBtn.textContent = t('notifOk');
+  msg.textContent = items.length ? t('notifMsgSome', items.length) : t('notifMsgNone');
+  rows.innerHTML = '';
+  if (!items.length){
+    rows.innerHTML = '<div class="notif-empty">âœ“ ' + t('notifMsgNone') + '</div>';
+    return;
+  }
+  items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'notif-row ' + (it.days < 0 ? 'expired' : 'soon');
+    const daysTxt = it.days < 0 ? t('notifExpired') : t('notifDaysLeft', it.days);
+    div.innerHTML =
+      '<span class="nr-name"></span>' +
+      '<span class="nr-zone"></span>' +
+      '<span class="nr-days"></span>';
+    div.querySelector('.nr-name').textContent = it.name;
+    div.querySelector('.nr-zone').textContent = notifZoneLabel(it.zone) + ' Â· ' + it.exp;
+    div.querySelector('.nr-days').textContent = daysTxt;
+    rows.appendChild(div);
+  });
+}
+
+function openNotif(){
+  renderNotifOverlay();
+  document.getElementById('notif-overlay').classList.add('open');
+}
+function closeNotif(){
+  document.getElementById('notif-overlay').classList.remove('open');
+}
+
+document.getElementById('btn-notif').addEventListener('click', openNotif);
+document.getElementById('notif-close-btn').addEventListener('click', closeNotif);
+document.getElementById('notif-ok-btn').addEventListener('click', closeNotif);
+document.getElementById('notif-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeNotif();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('notif-overlay').classList.contains('open')) closeNotif();
+});
+
 /* ==================== init ==================== */
 renderCabinets();
 applyLang();
-renderMenuBoard();
 refreshBadges();
+refreshNotifBadge();
 applyWindowSky();
 // re-check the sky every 10 minutes so dusk/night roll over live
 setInterval(applyWindowSky, 10 * 60 * 1000);
