@@ -1680,9 +1680,7 @@ function expiryInfo(exp){
   const d = new Date(exp + 'T00:00:00');
   if (isNaN(d)) return null;
   const diff = Math.round((d - today) / 86400000);
-  const [y, m, d] = exp.split('-');
-  const shown = `${d}/${m}/${y}`;   // dd/mm/yyyy
-  return { diff, text: diff < 0 ? t('expired') : `${t('expiryLabel')} ${shown}` };
+  return { diff, text: diff < 0 ? t('expired') : `${t('expiryLabel')} ${exp}` };
 }
 
 /* ==================== item management UI ==================== */
