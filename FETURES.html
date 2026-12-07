@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Kitchen — Kitchen &amp; Pantry Digital Organizer</title>
+<style>
+  :root {
+    --wood-dark:   #5b3a24;
+    --wood-mid:    #7a4e2e;
+    --wood-light:  #a9714b;
+    --cream:       #f6ecd9;
+    --terracotta:  #c96f4a;
+    --terracotta-dk:#a9532f;
+    --golden:      #e3b269;
+    --mint:        #a8cbb0;
+    --mint-dk:     #7fae8c;
+    --ink:         #3d2b1c;
+    --white-soft:  #fffaf0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+    background:var(--cream); color:var(--ink); min-height:100vh;
+  }
+
+  /* ================= HEADER ================= */
+  header {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.22)),
+      repeating-linear-gradient(90deg, #6d452a 0 46px, #653f26 46px 92px),
+      var(--wood-mid);
+    border-bottom:4px solid #4a2e1c;
+    box-shadow:0 4px 16px rgba(43,26,14,.45);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; padding:12px 26px; flex-wrap:wrap; position:relative;
+  }
+  header::after{
+    content:""; position:absolute; left:0; right:0; bottom:-4px; height:4px;
+    background:linear-gradient(90deg,#c98f56,#e3b269,#c98f56);
+  }
+  .brand{display:flex;align-items:center;gap:12px;z-index:1;}
+  .brand-badge{
+    width:54px;height:54px;border-radius:18px;
+    background:linear-gradient(160deg,#f0c87f 0%,#d9a05b 55%,#b9813f 100%);
+    border:3px solid rgba(255,250,240,.55);
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.5), inset 0 -5px 8px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.35);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand-name{font-size:1.6rem;font-weight:bold;color:var(--white-soft);
+    letter-spacing:.5px;text-shadow:0 2px 2px rgba(0,0,0,.4);}
+  .header-center{text-align:center;flex:1;min-width:280px;z-index:1;}
+  .header-subtitle{color:var(--golden);font-weight:bold;font-size:1rem;
+    letter-spacing:1px;text-transform:uppercase;text-shadow:0 1px 1px rgba(0,0,0,.4);}
+  .header-hint{margin-top:3px;color:rgba(246,236,217,.8);
+    font-size:.75rem;font-style:italic;}
+  .header-actions{display:flex;align-items:center;gap:12px;z-index:1;}
+  .btn-recipes{
+    display:inline-flex;align-items:center;gap:8px;
+    background:linear-gradient(180deg,#d67e55,var(--terracotta-dk));
+    color:var(--white-soft);font-weight:bold;font-size:.92rem;
+    border:2px solid rgba(255,250,240,.45);border-radius:999px;
+    padding:9px 22px;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.3), inset 0 -4px 6px rgba(0,0,0,.2);
+    transition:transform .15s,filter .15s;
+  }
+  .btn-recipes:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .lang-toggle{
+    display:inline-flex;background:rgba(0,0,0,.32);
+    border:2px solid rgba(246,236,217,.4);border-radius:999px;
+    overflow:hidden;cursor:pointer;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);
+  }
+  .lang-toggle span{padding:7px 16px;font-size:.82rem;font-weight:bold;
+    color:rgba(246,236,217,.75);transition:background .2s,color .2s;}
+  .lang-toggle span.active{background:linear-gradient(180deg,#f0c87f,#d9a05b);
+    color:var(--wood-dark);text-shadow:none;}
+  .lang-toggle span:not(.active):hover{background:rgba(255,255,255,.12);}
+
+  /* ================= SCENE ================= */
+  .scene-wrap{
+    padding:0;overflow:hidden;
+    background:#17110b;
+  }
+  .scene{display:block;width:100%;height:auto;}
+
+  .interactive{cursor:pointer;transition:filter .18s;transform-box:fill-box;transform-origin:center;}
+  .interactive:hover{filter:drop-shadow(0 8px 12px rgba(20,12,6,.55)) brightness(1.06);}
+  .hover-badge{opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s;
+    transform-box:fill-box;transform-origin:center;pointer-events:none;}
+  .interactive:hover .hover-badge{opacity:1;transform:scale(1);}
+
+  /* ================= MODALS ================= */
+  #modal-overlay{
+    position:fixed;inset:0;background:rgba(23,17,11,.62);
+    display:flex;align-items:center;justify-content:center;z-index:100;
+    opacity:0;pointer-events:none;transition:opacity .18s;
+  }
+  #modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal{
+    width:min(640px,92vw);max-height:86vh;display:flex;flex-direction:column;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 2px, transparent 2px 5px),
+      var(--white-soft);
+    border:4px solid var(--wood-mid);border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 0 2px var(--golden);
+    overflow:hidden;
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 18px;color:var(--white-soft);
+    background:linear-gradient(180deg,#8a5a35,var(--wood-dark));
+    border-bottom:3px solid var(--golden);
+  }
+  .modal-head h2{font-size:1.15rem;letter-spacing:.4px;text-shadow:0 2px 2px rgba(0,0,0,.4);}
+  .modal-close{
+    background:var(--terracotta);color:var(--white-soft);border:2px solid rgba(255,250,240,.5);
+    border-radius:50%;width:32px;height:32px;font-size:1.05rem;font-weight:bold;cursor:pointer;
+    line-height:1;flex:0 0 auto;
+  }
+  .modal-close:hover{filter:brightness(1.12);}
+  .modal-body{padding:16px 18px;overflow-y:auto;}
+  .modal-subhead{
+    font-size:.95rem;font-weight:bold;color:var(--wood-dark);
+    border-bottom:2px dashed var(--wood-light);padding-bottom:6px;margin:14px 0 10px;
+  }
+  .modal-subhead:first-child{margin-top:0;}
+  .item-row{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;
+    background:var(--cream);border:2px solid var(--wood-light);border-radius:10px;
+  }
+  .item-row .item-name{flex:1;font-weight:bold;min-width:0;}
+  .item-row .item-name .expiry{display:block;font-size:.72rem;font-weight:normal;color:#7a6a52;}
+  .item-row .item-name .expiry.expired{color:#b03030;font-weight:bold;}
+  .qty-ctrl{display:flex;align-items:center;gap:6px;}
+  .qty-ctrl button{
+    width:26px;height:26px;border-radius:8px;border:2px solid var(--wood-mid);
+    background:var(--golden);color:var(--wood-dark);font-weight:bold;cursor:pointer;line-height:1;
+  }
+  .qty-ctrl button:hover{filter:brightness(1.08);}
+  .qty-ctrl .qty{min-width:26px;text-align:center;font-weight:bold;}
+  .item-del{
+    background:var(--terracotta);color:#fff;border:none;border-radius:8px;
+    width:28px;height:28px;cursor:pointer;font-weight:bold;
+  }
+  .item-del:hover{background:var(--terracotta-dk);}
+  .add-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .add-form input{
+    padding:8px 10px;border:2px solid var(--wood-light);border-radius:9px;
+    font-family:inherit;font-size:.88rem;background:#fff;color:var(--ink);
+  }
+  .add-form input:focus{outline:none;border-color:var(--terracotta);}
+  .add-form .f-name{flex:1;min-width:140px;}
+  .add-form .f-qty{width:64px;}
+  .add-form .f-date{width:150px;}
+  .btn-wood{
+    background:linear-gradient(180deg,#d67e55,var(--terracotta-dk));color:var(--white-soft);
+    border:2px solid rgba(255,250,240,.45);border-radius:999px;padding:8px 18px;
+    font-weight:bold;font-family:inherit;font-size:.88rem;cursor:pointer;
+  }
+  .btn-wood:hover{filter:brightness(1.1);}
+  .empty-note{color:#8a7a62;font-style:italic;font-size:.85rem;padding:6px 2px;}
+  .done-item .item-name{text-decoration:line-through;color:#8a7a62;}
+  .move-sel{padding:6px 8px;border:2px solid var(--wood-light);border-radius:8px;
+    font-family:inherit;font-size:.8rem;background:#fff;color:var(--ink);}
+  .rename-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .rename-row label{flex:0 0 150px;font-weight:bold;color:var(--wood-dark);font-size:.9rem;}
+  .rename-row input{flex:1;padding:8px 10px;border:2px solid var(--wood-light);
+    border-radius:9px;font-family:inherit;font-size:.9rem;background:#fff;color:var(--ink);}
+
+  footer{
+    text-align:center;font-size:.8rem;padding:14px;
+    background:linear-gradient(180deg,#5b3a24,#4a2e1c);
+    color:rgba(246,236,217,.85);border-top:3px solid #c98f56;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <div class="brand">
+    <div class="brand-badge">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#5b3a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10h16v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-6z" fill="#fffaf0"/>
+        <path d="M7 10V8a5 5 0 0 1 10 0v2"/>
+        <line x1="4" y1="13" x2="20" y2="13"/>
+      </svg>
+    </div>
+    <div class="brand-name">My Kitchen</div>
+  </div>
+
+  <div class="header-center">
+    <div class="header-subtitle">Kitchen &amp; Pantry Digital Organizer</div>
+    <div class="header-hint">Items are auto-stored by storage type; fridge (chilled), cabinets (dry), table top (room temperature)</div>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-recipes">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round">
+        <path d="M7 3v5a2.5 2.5 0 0 1-2 2.45V21"/><path d="M9 3v5"/><path d="M5 3v5"/>
+        <path d="M16 3c-1.8 0-3 1.8-3 4s1.2 4 3 4"/><path d="M16 3v18"/>
+      </svg>
+      Recipes
+    </button>
+    <div class="lang-toggle">
+      <span data-lang="bm">BM</span>
+      <span class="active" data-lang="en">EN</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== MAIN KITCHEN SCENE ===================== -->
+<div class="scene-wrap">
+<svg class="scene" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Kitchen illustrated dashboard">
+<defs>
+  <!-- === wood gradients === -->
+  <linearGradient id="woodFrame" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#b57c50"/><stop offset=".5" stop-color="#a9714b"/><stop offset="1" stop-color="#8a5a35"/>
+  </linearGradient>
+  <linearGradient id="cabBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#b57c50"/><stop offset=".55" stop-color="#9c6844"/><stop offset="1" stop-color="#7a4e2e"/>
+  </linearGradient>
+  <linearGradient id="cabDoor" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c28a5c"/><stop offset=".5" stop-color="#a9714b"/><stop offset="1" stop-color="#8a5a35"/>
+  </linearGradient>
+  <linearGradient id="counterTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8dcc4"/><stop offset=".5" stop-color="#d9c9a6"/><stop offset="1" stop-color="#c2ad85"/>
+  </linearGradient>
+  <linearGradient id="fridgeBody" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c6ddc9"/><stop offset=".25" stop-color="#a8cbb0"/>
+    <stop offset=".75" stop-color="#96bda0"/><stop offset="1" stop-color="#7fae8c"/>
+  </linearGradient>
+  <linearGradient id="fridgeFreezer" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b4d2ba"/><stop offset=".5" stop-color="#9ec4a9"/><stop offset="1" stop-color="#83b292"/>
+  </linearGradient>
+  <linearGradient id="glassDoor" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f2f8f0" stop-opacity=".92"/>
+    <stop offset=".45" stop-color="#dfeee0" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#c8dccb" stop-opacity=".8"/>
+  </linearGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f2f3f4"/><stop offset=".35" stop-color="#b9bec4"/>
+    <stop offset=".55" stop-color="#8f969e"/><stop offset=".75" stop-color="#cfd4d8"/><stop offset="1" stop-color="#6e757d"/>
+  </linearGradient>
+  <linearGradient id="skyOut" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#bfe0cf"/><stop offset=".6" stop-color="#d8ecd8"/><stop offset="1" stop-color="#f0ecca"/>
+  </linearGradient>
+  <linearGradient id="tileBacksplash" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f4ead2"/><stop offset="1" stop-color="#e2d1ac"/>
+  </linearGradient>
+  <linearGradient id="jarGlass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+    <stop offset=".5" stop-color="#e8ecdf" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#c9d2be" stop-opacity=".65"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx=".5" cy=".42" r=".85">
+    <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2b1a0e" stop-opacity=".28"/>
+  </radialGradient>
+  <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffdf9e" stop-opacity=".55"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- === textures === -->
+  <pattern id="planks" width="120" height="90" patternUnits="userSpaceOnUse">
+    <rect width="120" height="90" fill="#e6d0a8"/>
+    <rect y="86" width="120" height="4" fill="#c9ad7e"/>
+    <rect y="0" width="120" height="2" fill="#efe0c0"/>
+    <path d="M8 10 q30 8 60 2 q30 -6 44 4 M14 46 q26 8 52 2 q26 -6 40 6" stroke="#d0b586" stroke-width="1.4" fill="none" opacity=".8"/>
+    <ellipse cx="86" cy="30" rx="5" ry="2.4" fill="#c9ad7e" opacity=".7"/>
+    <ellipse cx="34" cy="66" rx="4" ry="2" fill="#c9ad7e" opacity=".6"/>
+  </pattern>
+  <pattern id="weaveBorder" width="40" height="36" patternUnits="userSpaceOnUse">
+    <rect width="40" height="36" fill="#7a4e2e"/>
+    <path d="M0 18 L20 4 L40 18 L20 32 Z" fill="#a9714b"/>
+    <path d="M0 18 L20 4 L40 18 L20 32 Z" fill="none" stroke="#e3b269" stroke-width="1.6"/>
+    <circle cx="20" cy="18" r="3.4" fill="#c96f4a" stroke="#5b3a24" stroke-width="1"/>
+    <path d="M20 0 L20 4 M20 32 L20 36 M0 18 L4 18 M36 18 L40 18" stroke="#e3b269" stroke-width="1.6"/>
+  </pattern>
+  <pattern id="rattan" width="18" height="18" patternUnits="userSpaceOnUse">
+    <rect width="18" height="18" fill="#c98f56"/>
+    <path d="M0 9 H18 M9 0 V18" stroke="#a9714b" stroke-width="3.4"/>
+    <path d="M0 9 L9 0 M9 18 L18 9 M0 9 L9 18 M9 0 L18 9" stroke="#e0b479" stroke-width="1.5" opacity=".85"/>
+    <circle cx="4.5" cy="4.5" r="1.1" fill="#8a5a35" opacity=".5"/>
+    <circle cx="13.5" cy="13.5" r="1.1" fill="#8a5a35" opacity=".5"/>
+  </pattern>
+  <pattern id="tiles" width="72" height="72" patternUnits="userSpaceOnUse">
+    <rect width="72" height="72" fill="url(#tileBacksplash)"/>
+    <rect x="2" y="2" width="68" height="68" rx="6" fill="none" stroke="#c9b68c" stroke-width="2"/>
+    <rect x="8" y="8" width="56" height="24" rx="4" fill="#fff" opacity=".14"/>
+  </pattern>
+  <pattern id="granite" width="90" height="60" patternUnits="userSpaceOnUse">
+    <rect width="90" height="60" fill="#4f4640"/>
+    <circle cx="18" cy="14" r="2.4" fill="#6e6257"/>
+    <circle cx="52" cy="30" r="1.8" fill="#8a7c6e"/>
+    <circle cx="74" cy="12" r="1.5" fill="#6e6257"/>
+    <circle cx="34" cy="46" r="2" fill="#8a7c6e"/>
+    <circle cx="66" cy="50" r="2.6" fill="#5f564c"/>
+    <path d="M0 34 q20 -8 40 0 q24 10 50 -2" stroke="#8a7c6e" stroke-width="1" fill="none" opacity=".6"/>
+  </pattern>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="5"/>
+  </filter>
+  <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+</defs>
+
+<!-- ================= AMBIENT BACKDROP ================= -->
+<rect width="1440" height="900" fill="#17110b"/>
+<!-- warm light pooling from ceiling lamp -->
+<ellipse cx="720" cy="330" rx="620" ry="420" fill="url(#lampGlow)"/>
+
+<!-- ================= WALL ================= -->
+<rect x="0" y="0" width="1440" height="900" fill="url(#planks)"/>
+<!-- carved / woven traditional border strip -->
+<rect x="0" y="0" width="1440" height="52" fill="url(#weaveBorder)"/>
+<rect x="0" y="52" width="1440" height="7" fill="#5b3a24"/>
+<rect x="0" y="59" width="1440" height="3" fill="#e3b269"/>
+<!-- ceiling shadow -->
+<rect x="0" y="52" width="1440" height="46" fill="#2b1a0e" opacity=".18" filter="url(#soft2)"/>
+<!-- crown molding shadow cast on wall -->
+<rect x="0" y="62" width="1440" height="20" fill="#5b3a24" opacity=".10" filter="url(#soft2)"/>
+
+<!-- ceiling lamp (center, hanging) -->
+<g>
+  <line x1="720" y1="0" x2="720" y2="86" stroke="#3d2b1c" stroke-width="4"/>
+  <path d="M668 132 q52 -66 104 0 q-52 26 -104 0z" fill="#5b3a24"/>
+  <path d="M676 128 q44 -54 88 0" fill="none" stroke="#e3b269" stroke-width="3" opacity=".8"/>
+  <ellipse cx="720" cy="138" rx="44" ry="8" fill="#ffe9b0"/>
+  <ellipse cx="720" cy="150" rx="34" ry="6" fill="#ffd77a"/>
+  <ellipse cx="720" cy="165" rx="90" ry="22" fill="url(#lampGlow)"/>
+</g>
+
+<!-- ================= LEFT WALL: LOUVRE WINDOW (true 3D reveal, high on the wall) ================= -->
+<g class="interactive" id="zone-window" transform="translate(0,-260)">
+  <!-- soft wall shadow around the opening -->
+  <rect x="30" y="356" width="280" height="280" rx="20" fill="#2b1a0e" opacity=".35" filter="url(#soft2)"/>
+
+  <!-- 3D DEPTH LAYERS: each smaller rect is FURTHER into the wall -->
+  <!-- outer rim (closest to viewer, largest) -->
+  <rect x="36" y="368" width="252" height="248" rx="10" fill="#8a5a35" stroke="#4a2e1c" stroke-width="3"/>
+  <!-- bevel face between rim and mid frame -->
+  <rect x="48" y="380" width="228" height="224" rx="8" fill="#a9714b"/>
+  <!-- mid frame -->
+  <rect x="56" y="388" width="212" height="208" rx="6" fill="#8a5a35" stroke="#4a2e1c" stroke-width="2.5"/>
+  <!-- inner bevel into the wall opening -->
+  <rect x="66" y="398" width="192" height="188" rx="5" fill="#6d452a"/>
+  <!-- wall REVEAL (inside surfaces of the wall opening, deepest) -->
+  <rect x="74" y="406" width="176" height="172" rx="4" fill="#4a2e1c"/>
+
+  <!-- opening to outside (deepest plane) -->
+  <rect x="80" y="412" width="164" height="160" rx="4" fill="url(#skyOut)"/>
+
+  <!-- reveal edge highlights: top face catches light, side faces darker -->
+  <path d="M80 412 L74 406 L250 406 L244 412 Z" fill="#c98f56" opacity=".9"/>
+  <path d="M80 412 L74 406 L74 578 L80 572 Z" fill="#a9714b"/>
+  <path d="M244 412 L250 406 L250 578 L244 572 Z" fill="#3d2716"/>
+  <path d="M80 572 L74 578 L250 578 L244 572 Z" fill="#5b3a24"/>
+
+  <!-- foliage seen through the deep opening -->
+  <path d="M80 572 q26 -58 50 -20 q16 -40 42 -12 q22 -28 44 -4 l0 36 -136 0z" fill="#4d6b38"/>
+  <path d="M88 572 q30 -40 54 -8 q20 -24 40 -4 l0 12 -94 0z" fill="#66874b"/>
+  <ellipse cx="122" cy="546" rx="15" ry="7" fill="#3e5a2c" transform="rotate(-22 122 546)"/>
+  <ellipse cx="196" cy="552" rx="16" ry="7" fill="#66874b" transform="rotate(15 196 552)"/>
+  <!-- sun shaft entering the room -->
+  <path d="M84 414 L134 414 L108 570 L80 570 Z" fill="#fff7d6" opacity=".18"/>
+
+  <!-- louvre slats INSIDE the reveal, foreshortened -->
+  <g stroke-linecap="round">
+    <g stroke="#1c120a" stroke-width="4" opacity=".35">
+      <line x1="82" y1="446" x2="242" y2="446"/><line x1="82" y1="478" x2="242" y2="478"/>
+      <line x1="82" y1="510" x2="242" y2="510"/><line x1="82" y1="542" x2="242" y2="542"/>
+    </g>
+    <g stroke="url(#woodFrame)" stroke-width="7">
+      <line x1="84" y1="440" x2="240" y2="436"/>
+      <line x1="84" y1="472" x2="240" y2="468"/>
+      <line x1="84" y1="504" x2="240" y2="500"/>
+      <line x1="84" y1="536" x2="240" y2="532"/>
+    </g>
+    <g stroke="#f0d9a8" stroke-width="1.3" opacity=".8">
+      <line x1="86" y1="437.5" x2="238" y2="433.5"/>
+      <line x1="86" y1="469.5" x2="238" y2="465.5"/>
+      <line x1="86" y1="501.5" x2="238" y2="497.5"/>
+      <line x1="86" y1="533.5" x2="238" y2="529.5"/>
+    </g>
+  </g>
+
+  <!-- inner stiles receding into the reveal -->
+  <rect x="80" y="410" width="11" height="164" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="2"/>
+  <rect x="233" y="410" width="11" height="164" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="2"/>
+
+  <!-- frame front face (closest to viewer) with strong bevel highlight -->
+  <rect x="40" y="372" width="244" height="240" rx="10" fill="none" stroke="url(#woodFrame)" stroke-width="18"/>
+  <rect x="40" y="372" width="244" height="240" rx="10" fill="none" stroke="#4a2e1c" stroke-width="20" opacity="0"/>
+  <rect x="40" y="372" width="244" height="240" rx="10" fill="none" stroke="#e0b479" stroke-width="2" opacity=".7"/>
+  <path d="M46 378 h232" stroke="#f5e0b0" stroke-width="2.4" opacity=".9"/>
+
+  <!-- deep sill: front face + top face + shadow + herb pot -->
+  <rect x="24" y="612" width="272" height="10" rx="4" fill="#d9b06a" stroke="#4a2e1c" stroke-width="2.5"/>
+  <rect x="24" y="622" width="272" height="15" rx="3" fill="#8a5a35" stroke="#4a2e1c" stroke-width="2.5"/>
+  <rect x="30" y="637" width="260" height="7" rx="3" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
+  <path d="M252 612 h28 l-4 -15 h-20 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="2.2"/>
+  <path d="M263 597 q-5 -11 3 -17 M268 597 q8 -9 12 -14" stroke="#4d6b38" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+</g>
+<!-- sunlight streaming from the window down the wall -->
+<g opacity=".85">
+  <path d="M84 154 L134 154 L180 630 L95 630 Z" fill="#fff7d6" opacity=".13" filter="url(#soft)"/>
+  <path d="M170 154 L215 154 L290 630 L200 630 Z" fill="#fff7d6" opacity=".10" filter="url(#soft)"/>
+  <ellipse cx="165" cy="640" rx="160" ry="20" fill="#fff7d6" opacity=".15" filter="url(#soft2)"/>
+</g>
+
+<!-- ================= LEFT: SPICE RACK (2 tiers) ================= -->
+<g class="interactive" id="zone-spice-rack" transform="translate(170,-310)">
+  <text id="spice-rack-label" x="238" y="418" font-size="15" font-weight="bold" fill="#6b4a2e" text-anchor="middle" opacity=".85">Spice Rack</text>
+
+  <!-- tier 1 board -->
+  <rect x="112" y="492" width="256" height="14" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="112" y="503" width="256" height="5" rx="2" fill="#4a2e1c" opacity=".4"/>
+  <!-- jars tier 1: glass jar with content color + label -->
+  <g stroke="#4a2e1c" stroke-width="3">
+    <!-- Salt -->
+    <path d="M124 492 v-44 q0 -6 6 -6 h30 q6 0 6 6 v44 z" fill="#c9d2be"/>
+    <path d="M130 452 v-8 q0 -6 6 -6 h18 q6 0 6 6 v8z" fill="#b3bfae"/>
+    <rect x="122" y="434" width="48" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="128" y="462" width="34" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Sugar -->
+    <path d="M182 492 v-50 q0 -6 6 -6 h30 q6 0 6 6 v50 z" fill="#e3d9c2"/>
+    <rect x="180" y="430" width="50" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="186" y="462" width="34" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Turmeric -->
+    <path d="M240 492 v-42 q0 -6 6 -6 h28 q6 0 6 6 v42 z" fill="#e0a83c"/>
+    <rect x="238" y="438" width="46" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="243" y="462" width="32" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Chili -->
+    <path d="M292 492 v-46 q0 -6 6 -6 h30 q6 0 6 6 v46 z" fill="#c0392b"/>
+    <rect x="290" y="434" width="50" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="296" y="462" width="34" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+  </g>
+  <g font-size="9" fill="#5b3a24" text-anchor="middle" font-weight="bold">
+    <text x="145" y="474">Salt</text><text x="203" y="474">Sugar</text>
+    <text x="259" y="474">Turmeric</text><text x="313" y="474">Chili</text>
+  </g>
+  <!-- glass shine -->
+  <g stroke="#ffffff" stroke-width="3" opacity=".55" stroke-linecap="round">
+    <line x1="132" y1="448" x2="132" y2="486"/><line x1="190" y1="446" x2="190" y2="486"/>
+    <line x1="248" y1="448" x2="248" y2="486"/><line x1="300" y1="446" x2="300" y2="486"/>
+  </g>
+
+  <!-- tier 2 board -->
+  <rect x="112" y="592" width="256" height="14" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="112" y="603" width="256" height="5" rx="2" fill="#4a2e1c" opacity=".4"/>
+  <g stroke="#4a2e1c" stroke-width="3">
+    <!-- Pepper -->
+    <path d="M124 592 v-44 q0 -6 6 -6 h30 q6 0 6 6 v44 z" fill="#5a4636"/>
+    <rect x="122" y="534" width="48" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="128" y="562" width="34" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Cinnamon -->
+    <path d="M182 592 v-48 q0 -6 6 -6 h28 q6 0 6 6 v48 z" fill="#a9622f"/>
+    <rect x="180" y="534" width="46" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="186" y="562" width="32" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Rice -->
+    <path d="M240 592 v-40 q0 -6 6 -6 h28 q6 0 6 6 v40 z" fill="#efe8d4"/>
+    <rect x="238" y="540" width="46" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="243" y="562" width="32" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+    <!-- Flour -->
+    <path d="M292 592 v-46 q0 -6 6 -6 h30 q6 0 6 6 v46 z" fill="#f5f0e0"/>
+    <rect x="290" y="534" width="50" height="10" rx="4" fill="#8a5a35"/>
+    <rect x="296" y="562" width="34" height="18" rx="3" fill="#f2ecd2" stroke="#a9714b" stroke-width="1.5"/>
+  </g>
+  <g font-size="9" fill="#5b3a24" text-anchor="middle" font-weight="bold">
+    <text x="145" y="574">Pepper</text><text x="201" y="574">Cinnamon</text>
+    <text x="259" y="574">Rice</text><text x="313" y="574">Flour</text>
+  </g>
+  <g stroke="#ffffff" stroke-width="3" opacity=".55" stroke-linecap="round">
+    <line x1="132" y1="548" x2="132" y2="586"/><line x1="190" y1="548" x2="190" y2="586"/>
+    <line x1="248" y1="548" x2="248" y2="586"/><line x1="300" y1="548" x2="300" y2="586"/>
+  </g>
+  <!-- side brackets -->
+  <rect x="106" y="504" width="12" height="100" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.5"/>
+  <rect x="362" y="504" width="12" height="100" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.5"/>
+</g>
+
+<!-- ================= LEFT: CHALKBOARD ================= -->
+<g class="interactive" id="zone-chalkboard" transform="translate(180,-286)">
+  <rect x="148" y="668" width="216" height="156" rx="10" fill="#5b3a24" opacity=".3" filter="url(#soft)"/>
+  <rect x="136" y="656" width="216" height="156" rx="10" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="6"/>
+  <rect x="148" y="668" width="192" height="132" rx="5" fill="#2e4436"/>
+  <rect x="148" y="668" width="192" height="132" rx="5" fill="#1f3328" opacity=".5"/>
+  <rect x="148" y="668" width="192" height="132" rx="5" fill="none" stroke="#0e1d15" stroke-width="3" opacity=".5"/>
+  <!-- chalk dust texture -->
+  <g stroke="#f2ecd2" opacity=".08" stroke-width="6" stroke-linecap="round">
+    <path d="M156 700 h60 M210 760 h50 M170 780 h40"/>
+  </g>
+  <text id="menu-title" x="244" y="694" font-size="17" font-weight="bold" fill="#f2ecd2" text-anchor="middle"
+    font-family="'Comic Sans MS','Segoe Print',cursive" opacity=".92">Today's Menu</text>
+  <line x1="162" y1="702" x2="326" y2="702" stroke="#f2ecd2" stroke-width="1.5" stroke-dasharray="5 5" opacity=".5"/>
+  <g font-family="'Comic Sans MS','Segoe Print',cursive" fill="#f2ecd2">
+    <text x="168" y="724" font-size="14" opacity=".9">• Nasi Lemak</text>
+    <text x="168" y="748" font-size="14" opacity=".9">• Ayam Goreng</text>
+    <text x="168" y="772" font-size="14" opacity=".9">• Sayur Sup</text>
+    <text x="168" y="792" font-size="11" fill="#bcd9c4">(teh ais!)</text>
+  </g>
+  <!-- chalk ledge -->
+  <rect x="140" y="808" width="208" height="10" rx="4" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="176" y="800" width="26" height="7" rx="2" fill="#f2ecd2" transform="rotate(-6 189 803)"/>
+  <rect x="206" y="801" width="22" height="6" rx="2" fill="#e3b269" transform="rotate(4 217 804)"/>
+</g>
+
+<!-- ================= CENTER: BACKSPLASH TILES BEHIND COUNTERTOP ================= -->
+<rect x="530" y="360" width="700" height="128" fill="url(#tiles)" opacity=".95"/>
+<rect x="530" y="360" width="700" height="128" fill="#fff" opacity=".05"/>
+<rect x="530" y="360" width="700" height="6" fill="#8a5a35"/>
+<rect x="530" y="482" width="700" height="6" fill="#5b3a24" opacity=".45"/>
+
+<!-- ================= CENTER: FLOATING PILL ================= -->
+<g class="interactive" id="zone-custom-cabinets">
+  <rect x="775" y="152" width="232" height="46" rx="23" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="3"/>
+  <rect x="775" y="152" width="232" height="46" rx="23" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".7"/>
+  <rect x="779" y="156" width="224" height="18" rx="9" fill="#ffffff" opacity=".5"/>
+  <text id="custom-cab-text" x="891" y="181" font-size="17" font-weight="bold" fill="#5b3a24" text-anchor="middle">☰&#160; Custom Cabinets</text>
+</g>
+
+<!-- ================= CENTER: HANGING CABINETS ================= -->
+<g id="hanging-cabinets">
+  <!-- hood/shelf above cabinets -->
+  <rect x="548" y="96" width="672" height="14" rx="6" fill="#6d452a" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="548" y="106" width="672" height="6" fill="#4a2e1c" opacity=".5"/>
+
+  <!-- CABINET 1 -->
+  <g class="interactive" id="zone-cabinet-1">
+    <rect x="566" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
+    <rect x="556" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
+    <rect x="572" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="582" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="582" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
+    <!-- bevel highlight -->
+    <path d="M574 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
+    <!-- handle -->
+    <rect x="630" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <circle cx="744" cy="140" r="18" fill="url(#cabDoor)" stroke="#fffaf0" stroke-width="3"/>
+    <circle cx="744" cy="140" r="18" fill="#c96f4a"/>
+    <circle cx="740" cy="136" r="5" fill="#fff" opacity=".35"/>
+    <text id="badge-count-cabinet1" x="744" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">2</text>
+    <g class="hover-badge">
+      <rect x="600" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+      <text id="badge-cabinet1" x="660" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 1 · 2 items</text>
+    </g>
+  </g>
+
+  <!-- CABINET 2 -->
+  <g class="interactive" id="zone-cabinet-2">
+    <rect x="786" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
+    <rect x="776" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
+    <rect x="792" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="802" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="802" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
+    <path d="M794 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
+    <rect x="850" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <circle cx="964" cy="140" r="18" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
+    <circle cx="960" cy="136" r="5" fill="#fff" opacity=".35"/>
+    <text id="badge-count-cabinet2" x="964" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">4</text>
+    <g class="hover-badge">
+      <rect x="820" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+      <text id="badge-cabinet2" x="880" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 2 · 4 items</text>
+    </g>
+  </g>
+
+  <!-- CABINET 3 -->
+  <g class="interactive" id="zone-cabinet-3">
+    <rect x="1006" y="136" width="204" height="192" rx="14" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
+    <rect x="996" y="126" width="204" height="192" rx="14" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
+    <rect x="1012" y="142" width="172" height="160" rx="9" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="1022" y="152" width="152" height="140" rx="6" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="1022" y="152" width="152" height="140" rx="6" fill="#3d2716" opacity=".14"/>
+    <path d="M1014 144 h168" stroke="#e0b479" stroke-width="2" opacity=".7"/>
+    <rect x="1070" y="216" width="56" height="16" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <circle cx="1184" cy="140" r="18" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
+    <circle cx="1180" cy="136" r="5" fill="#fff" opacity=".35"/>
+    <text id="badge-count-cabinet3" x="1184" y="146" font-size="15" font-weight="bold" fill="#fffaf0" text-anchor="middle">1</text>
+    <g class="hover-badge">
+      <rect x="1040" y="318" width="120" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+      <text id="badge-cabinet3" x="1100" y="338" font-size="13" fill="#f6ecd9" text-anchor="middle">Cabinet 3 · 1 item</text>
+    </g>
+  </g>
+
+  <!-- open shelf between hanging cabinets and counter: 2 small jars + bowl -->
+  <rect x="548" y="336" width="672" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+  <g class="interactive">
+    <path d="M600 336 v-52 q0 -6 6 -6 h44 q6 0 6 6 v52z" fill="#d9b06a" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="596" y="272" width="64" height="10" rx="4" fill="#8a5a35"/>
+    <path d="M680 336 v-46 q0 -6 6 -6 h40 q6 0 6 6 v46z" fill="#c98f56" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="676" y="278" width="60" height="10" rx="4" fill="#8a5a35"/>
+    <path d="M760 336 a26 14 0 0 0 52 0z" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3"/>
+    <path d="M760 336 a26 6 0 0 0 52 0" fill="#8fbf9c" stroke="#4a2e1c" stroke-width="2"/>
+  </g>
+</g>
+
+<!-- ================= CENTER: LOWER CABINET + COUNTERTOP ================= -->
+<g id="lower-unit">
+  <!-- countertop -->
+  <rect x="528" y="486" width="712" height="30" rx="8" fill="url(#counterTop)" stroke="#4a2e1c" stroke-width="4"/>
+  <rect x="528" y="486" width="712" height="8" rx="4" fill="#fff" opacity=".35"/>
+  <rect x="528" y="512" width="712" height="8" fill="#4a2e1c" opacity=".5"/>
+  <!-- cabinet body -->
+  <rect x="536" y="520" width="696" height="312" rx="12" fill="url(#cabBody)" stroke="#4a2e1c" stroke-width="6"/>
+  <path d="M542 528 h684" stroke="#e0b479" stroke-width="2" opacity=".6"/>
+  <!-- drawers strip on top of doors -->
+  <g stroke="#4a2e1c" stroke-width="3">
+    <rect x="554" y="534" width="216" height="46" rx="8" fill="url(#cabDoor)"/>
+    <rect x="786" y="534" width="216" height="46" rx="8" fill="url(#cabDoor)"/>
+    <rect x="1018" y="534" width="196" height="46" rx="8" fill="url(#cabDoor)"/>
+    <rect x="612" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
+    <rect x="844" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
+    <rect x="1066" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>
+  </g>
+  <!-- 3 rattan mesh doors -->
+  <g class="interactive" id="zone-lower-doors">
+    <rect x="554" y="594" width="216" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="566" y="606" width="192" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="566" y="606" width="192" height="198" rx="7" fill="#3d2716" opacity=".14"/>
+    <rect x="786" y="594" width="216" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="798" y="606" width="192" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="798" y="606" width="192" height="198" rx="7" fill="#3d2716" opacity=".14"/>
+    <rect x="1018" y="594" width="196" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+    <rect x="1030" y="606" width="172" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+    <rect x="1030" y="606" width="172" height="198" rx="7" fill="#3d2716" opacity=".14"/>
+    <rect x="622" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <rect x="854" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <rect x="1064" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <g class="hover-badge">
+      <rect x="780" y="822" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+  <text id="lower-badge-text" x="890" y="842" font-size="13" fill="#f6ecd9" text-anchor="middle">Lower Cabinets · dry storage</text>
+    </g>
+  </g>
+  <!-- kick board + floor shadow -->
+  <rect x="548" y="832" width="672" height="16" fill="#4a2e1c"/>
+  <ellipse cx="890" cy="856" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
+
+  <!-- ============ TABLE TOP ITEMS ============ -->
+  <text id="tabletop-note" x="890" y="428" font-size="14" font-style="italic" fill="#6b4a2e" text-anchor="middle" opacity=".9">
+    Table top — room temperature items (bread, fruits)
+  </text>
+
+  <!-- big onion -->
+  <g class="interactive">
+    <ellipse cx="602" cy="470" rx="9" ry="4" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <ellipse cx="602" cy="468" rx="28" ry="26" fill="#e0aa5a" stroke="#4a2e1c" stroke-width="3.5"/>
+    <path d="M602 444 q-3 -14 0 -22" stroke="#4a2e1c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M588 450 q-5 20 2 40 M602 444 v42 M616 450 q5 20 -2 40" stroke="#b57c3c" stroke-width="2.2" fill="none"/>
+    <ellipse cx="594" cy="458" rx="9" ry="12" fill="#fff" opacity=".28"/>
+  </g>
+  <!-- garlic bulbs -->
+  <g class="interactive">
+    <ellipse cx="664" cy="474" rx="17" ry="19" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3.2"/>
+    <path d="M664 457 q-2 -10 0 -17" stroke="#4a2e1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M656 462 q-3 14 1 28 M664 457 v32 M672 462 q3 14 -1 28" stroke="#cbbfa2" stroke-width="1.8" fill="none"/>
+    <ellipse cx="694" cy="476" rx="14" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3.2"/>
+    <ellipse cx="660" cy="468" rx="6" ry="9" fill="#fff" opacity=".4"/>
+  </g>
+  <!-- chili container -->
+  <g class="interactive">
+    <ellipse cx="748" cy="472" rx="8" ry="3" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <path d="M722 436 h56 l-6 40 q0 4 -6 4 h-32 q-6 0 -6 -4 z" fill="#8fbf9c" stroke="#4a2e1c" stroke-width="3.2"/>
+    <path d="M722 436 h56 l-2 8 h-52z" fill="#7fae8c"/>
+    <path d="M738 434 q6 -16 16 -12 q-3 12 -16 12z" fill="#c0392b" stroke="#4a2e1c" stroke-width="2.2"/>
+    <path d="M758 434 q9 -13 18 -9 q-5 11 -18 9z" fill="#e74c3c" stroke="#4a2e1c" stroke-width="2.2"/>
+    <rect x="728" y="446" width="14" height="22" rx="4" fill="#fff" opacity=".3"/>
+  </g>
+  <!-- nyiru winnowing basket with crackers -->
+  <g class="interactive">
+    <ellipse cx="876" cy="470" rx="46" ry="20" fill="#d9b06a" stroke="#4a2e1c" stroke-width="3.5"/>
+    <ellipse cx="876" cy="466" rx="38" ry="14" fill="#c98f56"/>
+    <ellipse cx="876" cy="464" rx="30" ry="10" fill="#e3c07e"/>
+    <path d="M846 468 q30 12 60 0" stroke="#a9714b" stroke-width="3" fill="none"/>
+    <g stroke="#4a2e1c" stroke-width="1.6">
+      <path d="M836 462 h18 M856 460 h16 M876 461 h18 M896 462 h16" opacity=".5"/>
+    </g>
+    <!-- biscuit circles -->
+    <circle cx="864" cy="460" r="6" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
+    <circle cx="882" cy="463" r="6" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
+    <circle cx="872" cy="468" r="5" fill="#e8c88f" stroke="#a9714b" stroke-width="2"/>
+  </g>
+  <!-- blue container with lid -->
+  <g class="interactive">
+    <ellipse cx="976" cy="472" rx="9" ry="3.4" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <rect x="942" y="440" width="68" height="40" rx="9" fill="#7fa8b8" stroke="#4a2e1c" stroke-width="3.2"/>
+    <rect x="948" y="432" width="56" height="13" rx="6" fill="#5e8ba0" stroke="#4a2e1c" stroke-width="3"/>
+    <rect x="950" y="444" width="20" height="26" rx="5" fill="#fff" opacity=".3"/>
+    <rect x="942" y="466" width="68" height="10" rx="4" fill="#5e8ba0" opacity=".5"/>
+  </g>
+  <!-- small loaf of bread -->
+  <g class="interactive">
+    <ellipse cx="1054" cy="470" rx="10" ry="3.6" fill="#1c120a" opacity=".3" filter="url(#soft)"/>
+    <path d="M1024 468 q0 -22 30 -22 q30 0 30 22 l0 4 -60 0z" fill="#c98f56" stroke="#4a2e1c" stroke-width="3.2"/>
+    <path d="M1032 456 q10 -8 22 -6 M1046 448 q10 -2 18 4" stroke="#8a5a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M1024 468 q30 8 60 0" stroke="#e3b269" stroke-width="2.4" fill="none"/>
+  </g>
+  <!-- apples -->
+  <g class="interactive">
+    <circle cx="1116" cy="462" r="16" fill="#c0392b" stroke="#4a2e1c" stroke-width="3"/>
+    <path d="M1116 446 q-2 -8 2 -12" stroke="#4a2e1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="1110" cy="456" rx="5" ry="7" fill="#fff" opacity=".3"/>
+    <circle cx="1144" cy="466" r="15" fill="#e07b39" stroke="#4a2e1c" stroke-width="3"/>
+    <ellipse cx="1139" cy="460" rx="5" ry="7" fill="#fff" opacity=".3"/>
+  </g>
+</g>
+
+<!-- ================= RIGHT: RETRO MINT FRIDGE ================= -->
+<g class="interactive" id="zone-fridge">
+  <!-- wall shadow -->
+  <rect x="1266" y="252" width="188" height="492" rx="30" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
+  <!-- body -->
+  <rect x="1246" y="236" width="184" height="490" rx="28" fill="url(#fridgeBody)" stroke="#4a2e1c" stroke-width="6"/>
+  <!-- freezer section -->
+  <rect x="1246" y="236" width="184" height="124" rx="28" fill="url(#fridgeFreezer)" stroke="#4a2e1c" stroke-width="6"/>
+  <rect x="1246" y="352" width="184" height="8" fill="#4a2e1c" opacity=".55"/>
+  <line x1="1252" y1="354" x2="1424" y2="354" stroke="#e6f2e8" stroke-width="2" opacity=".7"/>
+  <!-- embossed FREEZER plate -->
+  <rect x="1266" y="254" width="144" height="62" rx="12" fill="#a8cbb0" stroke="#7fae8c" stroke-width="3"/>
+  <rect x="1266" y="254" width="144" height="62" rx="12" fill="none" stroke="#e6f2e8" stroke-width="1.6" opacity=".8"/>
+  <rect x="1272" y="260" width="132" height="20" rx="8" fill="#fff" opacity=".3"/>
+  <text id="freezer-text" x="1338" y="294" font-size="21" font-weight="bold" fill="#f6ecd9" letter-spacing="5" text-anchor="middle"
+    style="text-shadow:0 1px 0 #7fae8c">FREEZER</text>
+  <!-- chrome handles (left side) -->
+  <rect x="1228" y="276" width="16" height="60" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+  <rect x="1230" y="280" width="5" height="52" rx="2.5" fill="#fff" opacity=".6"/>
+  <rect x="1228" y="440" width="16" height="118" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+  <rect x="1230" y="444" width="5" height="110" rx="2.5" fill="#fff" opacity=".6"/>
+  <!-- glass window -->
+  <rect x="1264" y="374" width="150" height="256" rx="16" fill="url(#glassDoor)" stroke="#4a2e1c" stroke-width="5"/>
+  <!-- interior shelves -->
+  <line x1="1270" y1="452" x2="1408" y2="452" stroke="#9ec4a9" stroke-width="5"/>
+  <line x1="1270" y1="528" x2="1408" y2="528" stroke="#9ec4a9" stroke-width="5"/>
+  <!-- veg top shelf: sawi (mustard greens) -->
+  <g>
+    <path d="M1292 452 q-10 -34 8 -44 q8 26 -8 44z" fill="#66874b" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1312 452 q4 -30 24 -24 q-2 26 -24 24z" fill="#7d9b5e" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1334 452 q-4 -24 12 -30 q6 20 -12 30z" fill="#5e7f45" stroke="#3d2b1c" stroke-width="2.5"/>
+  </g>
+  <!-- middle shelf: carrots + onion -->
+  <g>
+    <path d="M1282 526 l14 -36 l14 36 z" fill="#e07b39" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1294 490 q-3 -10 2 -16" stroke="#3d2b1c" stroke-width="2.2" fill="none"/>
+    <path d="M1316 526 l12 -32 l13 32 z" fill="#e89b55" stroke="#3d2b1c" stroke-width="2.5"/>
+    <ellipse cx="1372" cy="512" rx="17" ry="19" fill="#e0aa5a" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1372 494 q-2 -8 0 -14" stroke="#3d2b1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- bottom shelf: beetroot + tomato -->
+  <g>
+    <ellipse cx="1300" cy="606" rx="18" ry="21" fill="#9b4a6b" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1298 586 q0 -12 4 -18" stroke="#3d2b1c" stroke-width="2.2" fill="none"/>
+    <circle cx="1348" cy="608" r="15" fill="#c0392b" stroke="#3d2b1c" stroke-width="2.5"/>
+    <circle cx="1382" cy="606" r="13" fill="#e07b39" stroke="#3d2b1c" stroke-width="2.5"/>
+  </g>
+  <!-- glass reflections -->
+  <path d="M1276 386 L1316 376 L1284 620 L1256 616 Z" fill="#fff" opacity=".22"/>
+  <line x1="1396" y1="382" x2="1396" y2="618" stroke="#fff" stroke-width="4" opacity=".18"/>
+
+  <!-- yellow sticky note Buy List -->
+  <g class="interactive" id="zone-buy-list">
+    <g transform="rotate(-5 1428 322)">
+      <rect x="1398" y="288" width="60" height="62" rx="4" fill="#f5d76e" stroke="#c9a83a" stroke-width="2.5"/>
+      <rect x="1398" y="288" width="60" height="20" rx="4" fill="#fff" opacity=".3"/>
+      <text id="buy-note-1" x="1428" y="314" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">Buy</text>
+      <text id="buy-note-2" x="1428" y="330" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">List</text>
+      <g stroke="#7a6a3a" stroke-width="1.6" opacity=".8">
+        <line x1="1406" y1="340" x2="1450" y2="340"/><line x1="1406" y1="346" x2="1442" y2="346"/>
+      </g>
+    </g>
+  </g>
+  <!-- numbered badge -->
+  <circle cx="1412" cy="250" r="20" fill="#c96f4a" stroke="#fffaf0" stroke-width="3.5"/>
+  <circle cx="1407" cy="245" r="6" fill="#fff" opacity=".3"/>
+  <text id="badge-count-fridge" x="1412" y="257" font-size="18" font-weight="bold" fill="#fffaf0" text-anchor="middle">4</text>
+  <!-- tomato magnet -->
+  <g>
+    <circle cx="1420" cy="418" r="13" fill="#e74c3c" stroke="#3d2b1c" stroke-width="2.5"/>
+    <path d="M1420 405 q-5 -7 0 -10 M1420 405 q5 -7 0 -10" stroke="#3d2b1c" stroke-width="2" fill="none"/>
+    <ellipse cx="1416" cy="413" rx="4" ry="5" fill="#fff" opacity=".35"/>
+  </g>
+  <!-- temp display -->
+  <rect x="1278" y="644" width="122" height="44" rx="9" fill="#22322a" stroke="#4a2e1c" stroke-width="3"/>
+  <rect x="1283" y="649" width="112" height="34" rx="6" fill="#0d1712"/>
+  <text x="1339" y="672" font-size="16" font-weight="bold" fill="#8fe6b8" text-anchor="middle"
+    font-family="Consolas,monospace">4°C / -18°C</text>
+  <rect x="1287" y="652" width="30" height="4" rx="2" fill="#8fe6b8" opacity=".25"/>
+  <!-- feet + floor shadow -->
+  <rect x="1262" y="726" width="22" height="16" rx="3" fill="#3d2b1c"/>
+  <rect x="1392" y="726" width="22" height="16" rx="3" fill="#3d2b1c"/>
+  <ellipse cx="1338" cy="748" rx="110" ry="12" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
+</g>
+
+<!-- ================= RIGHT: GARLIC STRING + PLANT ================= -->
+<g class="interactive" id="zone-garlic-string">
+  <path d="M1322 64 q22 34 2 66" stroke="#6d452a" stroke-width="3" fill="none"/>
+  <line x1="1320" y1="64" x2="1336" y2="60" stroke="#6d452a" stroke-width="2.4"/>
+  <ellipse cx="1318" cy="140" rx="13" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
+  <path d="M1318 126 q-2 -8 0 -14" stroke="#4a2e1c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="1330" cy="168" rx="13" ry="16" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
+  <ellipse cx="1320" cy="196" rx="12" ry="15" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
+  <path d="M1310 132 q-4 8 0 16 M1330 162 q-4 8 0 16" stroke="#cbbfa2" stroke-width="1.6" fill="none"/>
+</g>
+
+<g class="interactive" id="zone-plant">
+  <path d="M1226 700 h64 l-9 50 q-1 6 -8 6 h-30 q-7 0 -8 -6 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="3.5"/>
+  <path d="M1226 700 h64 l-3 12 h-58z" fill="#a9532f"/>
+  <path d="M1250 700 q-6 -34 14 -52 M1268 700 q16 -30 26 -46" stroke="#4d6b38" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="1254" cy="644" rx="15" ry="9" fill="#66874b" transform="rotate(-24 1254 644)"/>
+  <ellipse cx="1290" cy="650" rx="14" ry="9" fill="#7d9b5e" transform="rotate(26 1290 650)"/>
+  <ellipse cx="1272" cy="622" rx="12" ry="8" fill="#7d9b5e" transform="rotate(-6 1272 622)"/>
+  <ellipse cx="1258" cy="754" rx="36" ry="8" fill="#1c120a" opacity=".4" filter="url(#soft)"/>
+</g>
+
+<!-- ================= FOREGROUND BOTTOM COUNTER ================= -->
+<g id="foreground">
+  <!-- long wooden table -->
+  <rect x="0" y="806" width="1440" height="94" fill="url(#cabBody)"/>
+  <rect x="0" y="806" width="1440" height="16" rx="5" fill="url(#counterTop)" stroke="#4a2e1c" stroke-width="4"/>
+  <rect x="0" y="806" width="1440" height="5" fill="#fff" opacity=".35"/>
+  <g stroke="#6d452a" stroke-width="2" opacity=".6">
+    <line x1="0" y1="844" x2="1440" y2="844"/>
+    <line x1="0" y1="872" x2="1440" y2="872"/>
+  </g>
+  <ellipse cx="720" cy="902" rx="740" ry="26" fill="#0d0906" opacity=".55" filter="url(#soft2)"/>
+
+  <!-- tudung saji woven food cover -->
+  <g class="interactive">
+    <ellipse cx="150" cy="810" rx="10" ry="3.4" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
+    <path d="M92 808 q4 -44 58 -44 q54 0 58 44 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="3.4"/>
+    <path d="M104 808 q6 -34 46 -34 q40 0 46 34" fill="none" stroke="#a9532f" stroke-width="3"/>
+    <path d="M118 808 q8 -24 32 -24 q24 0 32 24" fill="none" stroke="#a9532f" stroke-width="3"/>
+    <path d="M132 808 q8 -14 18 -14 q10 0 18 14" fill="none" stroke="#a9532f" stroke-width="3"/>
+    <circle cx="150" cy="766" r="7" fill="#e3b269" stroke="#4a2e1c" stroke-width="2.6"/>
+    <g stroke="#a9532f" stroke-width="1.6" opacity=".7">
+      <path d="M100 792 q50 16 100 0 M108 780 q42 14 84 0"/>
+    </g>
+  </g>
+
+  <!-- hanging chili & garlic strings above foreground table -->
+  <g class="interactive">
+    <line x1="452" y1="806" x2="452" y2="742" stroke="#6d452a" stroke-width="3"/>
+    <path d="M452 742 q-16 -20 -30 -16" stroke="#e74c3c" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M452 742 q-2 -22 -10 -30" stroke="#c0392b" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M452 742 q14 -20 28 -18" stroke="#e07b39" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <line x1="500" y1="806" x2="500" y2="756" stroke="#6d452a" stroke-width="3"/>
+    <ellipse cx="500" cy="778" rx="12" ry="15" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
+    <ellipse cx="512" cy="798" rx="11" ry="14" fill="#f3ecdb" stroke="#4a2e1c" stroke-width="3"/>
+    <path d="M500 762 q-2 -8 0 -14" stroke="#4a2e1c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- tempayan clay jar -->
+  <g class="interactive">
+    <ellipse cx="1132" cy="812" rx="14" ry="4.4" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
+    <ellipse cx="1132" cy="776" rx="52" ry="38" fill="#b0703c" stroke="#4a2e1c" stroke-width="3.6"/>
+    <rect x="1102" y="732" width="60" height="16" rx="7" fill="#8a5a35" stroke="#4a2e1c" stroke-width="3"/>
+    <ellipse cx="1132" cy="732" rx="30" ry="7" fill="#6d452a" stroke="#4a2e1c" stroke-width="2.6"/>
+    <path d="M1094 772 q38 16 76 0" stroke="#8a5a35" stroke-width="3" fill="none"/>
+    <path d="M1102 786 q30 10 60 0" stroke="#8a5a35" stroke-width="2.4" fill="none" opacity=".7"/>
+    <ellipse cx="1118" cy="762" rx="12" ry="16" fill="#fff" opacity=".22"/>
+  </g>
+
+  <!-- teapot on foreground right -->
+  <g class="interactive">
+    <ellipse cx="1300" cy="812" rx="10" ry="3.6" fill="#1c120a" opacity=".35" filter="url(#soft)"/>
+    <ellipse cx="1300" cy="784" rx="36" ry="26" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3.4"/>
+    <path d="M1272 776 q-18 -4 -20 10 q10 8 22 4" fill="#a8cbb0" stroke="#4a2e1c" stroke-width="3"/>
+    <path d="M1300 758 v-10 h14" fill="none" stroke="#4a2e1c" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="1300" cy="758" rx="14" ry="4" fill="#7fae8c" stroke="#4a2e1c" stroke-width="2.6"/>
+    <ellipse cx="1290" cy="776" rx="12" ry="16" fill="#fff" opacity=".25"/>
+  </g>
+</g>
+
+<!-- ambient vignette -->
+<rect width="1440" height="900" fill="url(#vignette)" pointer-events="none"/>
+</svg>
+</div>
+
+<footer>My Kitchen © 2026 — Kitchen &amp; Pantry Digital Organizer · Static UI (hover-ready, tiada backend)</footer>
+
+<div id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modal-title">—</h2>
+      <button class="modal-close" id="modal-close-btn">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   My Kitchen — data, i18n, interactions
+   ========================================================= */
+const LS_KEY = 'mykitchen.v1';
+
+const DEFAULT_LABELS = {
+  cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
+  lower: 'Lower Cabinets', tabletop: 'Table Top', spicerack: 'Spice Rack',
+  fridgeChilled: 'Chilled (4°C)', fridgeFreezer: 'Freezer (-18°C)'
+};
+
+const DEFAULT_STATE = {
+  labels: { ...DEFAULT_LABELS },
+  zones: {
+    cabinet1: [
+      { name: 'Mee Hoon',   qty: 1, exp: '2027-03-10' },
+      { name: 'Biscuits',   qty: 1, exp: '2026-12-20' }
+    ],
+    cabinet2: [
+      { name: 'Milo',       qty: 2, exp: '2027-06-01' },
+      { name: 'Coffee',     qty: 1, exp: '2027-01-15' },
+      { name: 'Tea bags',   qty: 1, exp: '2027-08-30' },
+      { name: 'Sardines',   qty: 2, exp: '2026-11-30' }
+    ],
+    cabinet3: [
+      { name: 'Rice (5kg)', qty: 1, exp: '2027-09-01' }
+    ],
+    lower: [
+      { name: 'Onions',     qty: 2, exp: '2027-01-05' },
+      { name: 'Garlic',     qty: 2, exp: '2027-02-10' },
+      { name: 'Chili sauce',qty: 1, exp: '2026-12-25' }
+    ],
+    tabletop: [
+      { name: 'Bread',      qty: 1, exp: '2026-12-09' },
+      { name: 'Apples',     qty: 2, exp: '2026-12-14' },
+      { name: 'Crackers',   qty: 1, exp: '2027-02-01' }
+    ],
+    spicerack: [
+      { name: 'Salt',       qty: 1, exp: '2027-12-31' },
+      { name: 'Sugar',      qty: 1, exp: '2027-12-31' },
+      { name: 'Turmeric',   qty: 1, exp: '2027-05-01' },
+      { name: 'Chili powder', qty: 1, exp: '2027-03-15' },
+      { name: 'Pepper',     qty: 1, exp: '2027-10-01' },
+      { name: 'Cinnamon',   qty: 1, exp: '2028-01-01' },
+      { name: 'Rice flour', qty: 1, exp: '2027-04-20' },
+      { name: 'Flour',      qty: 1, exp: '2027-07-11' }
+    ],
+    fridgeChilled: [
+      { name: 'Mustard greens', qty: 1, exp: '2026-12-10' },
+      { name: 'Carrots',        qty: 2, exp: '2026-12-18' },
+      { name: 'Beetroot',       qty: 1, exp: '2026-12-16' },
+      { name: 'Tomatoes',       qty: 2, exp: '2026-12-12' }
+    ],
+    fridgeFreezer: [
+      { name: 'Chicken (frozen)', qty: 1, exp: '2027-02-01' },
+      { name: 'Fish (frozen)',    qty: 2, exp: '2027-01-20' },
+      { name: 'Ice cream',        qty: 1, exp: '2027-03-01' }
+    ]
+  },
+  buyList: [
+    { name: 'Cooking oil', done: false },
+    { name: 'Eggs',        done: false }
+  ],
+  lang: 'en'
+};
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const saved = JSON.parse(raw);
+    const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    Object.assign(s, saved);
+    s.labels = { ...DEFAULT_LABELS, ...(saved.labels || {}) };
+    s.zones  = { ...s.zones, ...(saved.zones || {}) };
+    s.buyList = saved.buyList || s.buyList;
+    return s;
+  } catch(e){ return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+let state = loadState();
+
+/* ==================== I18N ==================== */
+const I18N = {
+  bm: {
+    brand: 'Dapur Saya',
+    subtitle: 'Pengatur Dapur & Stor Digital',
+    hint: 'Item disimpan secara automatik mengikut jenis storan; peti sejuk (sejuk), kabinet (kering), ruang meja (suhu bilik)',
+    recipes: 'Resipi',
+    customCabinets: '☰  Ubah Suai Kabinet',
+    cabinet1: 'Kabinet 1', cabinet2: 'Kabinet 2', cabinet3: 'Kabinet 3',
+    lower: 'Kabinet Bawah · storan kering',
+    tabletopNote: 'Ruang meja — item suhu bilik (roti, buah)',
+    spiceRack: 'Rak Rempah',
+    todayMenu: 'Menu Hari Ini',
+    buyList: 'Senarai Belian',
+    buy: 'Belian', list: 'Barang',
+    freezer: 'BEKU',
+    footer: 'Dapur Saya © 2026 — Pengatur Dapur & Stor Digital · UI Statik (sedia hover, tiada backend)',
+    titleCabinet1: 'Kabinet 1', titleCabinet2: 'Kabinet 2', titleCabinet3: 'Kabinet 3',
+    titleLower: 'Kabinet Bawah', titleTabletop: 'Ruang Meja', titleSpicerack: 'Rak Rempah',
+    titleFridge: 'Peti Sejuk', titleBuy: 'Senarai Belian', titleRename: 'Ubah Suai Kabinet',
+    chilled: 'Bahagian Sejuk (4°C)', freezerSec: 'Bahagian Beku (-18°C)',
+    addPlaceholder: 'Nama item…', addQty: 'Kuanti', addDate: 'Tarikh luput', addBtn: '+ Tambah',
+    items: 'item', itemsPlural: 'item', noItems: 'Tiada item. Tambah satu di bawah.',
+    expiry: 'Luput', expired: 'Luput!',
+    renameLbl: (k) => ({
+      cabinet1:'Label Kabinet 1', cabinet2:'Label Kabinet 2', cabinet3:'Label Kabinet 3',
+      lower:'Label Kabinet Bawah', tabletop:'Label Ruang Meja', spicerack:'Label Rak Rempah'
+    })[k] || k,
+    buyPlaceholder: 'Barang untuk dibeli…', buyBtn: '+ Tambah',
+    moveToFridgeCh: '→ Peti Sejuk (Sejuk)', moveToFridgeFz: '→ Peti Sejuk (Beku)',
+    moveToCab1: '→ Kabinet 1', moveToCab2: '→ Kabinet 2', moveToCab3: '→ Kabinet 3',
+    moveToLower: '→ Kabinet Bawah', moveToTable: '→ Ruang Meja',
+    hintBuy: 'Tandakan selesai, padam, atau pindahkan barang terus ke stor.',
+    done: 'Selesai',
+    itemsLabel: (n) => n === 1 ? n + ' item' : n + ' item',
+    expiryLabel: 'Luput:'
+  },
+  en: {
+    brand: 'My Kitchen',
+    subtitle: 'Kitchen & Pantry Digital Organizer',
+    hint: 'Items are auto-stored by storage type; fridge (chilled), cabinets (dry), table top (room temperature)',
+    recipes: 'Recipes',
+    customCabinets: '☰  Custom Cabinets',
+    cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
+    lower: 'Lower Cabinets · dry storage',
+    tabletopNote: 'Table top — room temperature items (bread, fruits)',
+    spiceRack: 'Spice Rack',
+    todayMenu: "Today's Menu",
+    buyList: 'Buy List',
+    buy: 'Buy', list: 'List',
+    freezer: 'FREEZER',
+    footer: 'My Kitchen © 2026 — Kitchen & Pantry Digital Organizer · Static UI (hover-ready, tiada backend)',
+    titleCabinet1: 'Cabinet 1', titleCabinet2: 'Cabinet 2', titleCabinet3: 'Cabinet 3',
+    titleLower: 'Lower Cabinets', titleTabletop: 'Table Top', titleSpicerack: 'Spice Rack',
+    titleFridge: 'Fridge', titleBuy: 'Buy List', titleRename: 'Custom Cabinets',
+    chilled: 'Chilled (4°C)', freezerSec: 'Freezer (-18°C)',
+    addPlaceholder: 'Item name…', addQty: 'Qty', addDate: 'Expiry date', addBtn: '+ Add',
+    items: 'items', itemsPlural: 'items', noItems: 'No items. Add one below.',
+    expiry: 'Exp', expired: 'Expired!',
+    renameLbl: (k) => ({
+      cabinet1:'Cabinet 1 label', cabinet2:'Cabinet 2 label', cabinet3:'Cabinet 3 label',
+      lower:'Lower Cabinets label', tabletop:'Table Top label', spicerack:'Spice Rack label'
+    })[k] || k,
+    buyPlaceholder: 'Item to buy…', buyBtn: '+ Add',
+    moveToFridgeCh: '→ Fridge (Chilled)', moveToFridgeFz: '→ Fridge (Freezer)',
+    moveToCab1: '→ Cabinet 1', moveToCab2: '→ Cabinet 2', moveToCab3: '→ Cabinet 3',
+    moveToLower: '→ Lower Cabinets', moveToTable: '→ Table Top',
+    hintBuy: 'Check off done, delete, or move items straight into storage.',
+    done: 'Done',
+    itemsLabel: (n) => n === 1 ? n + ' item' : n + ' items',
+    expiryLabel: 'Exp:'
+  }
+};
+function t(key, ...args){
+  const v = I18N[state.lang][key];
+  return typeof v === 'function' ? v(...args) : v;
+}
+
+/* ==================== i18n DOM sync ==================== */
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  const map = {
+    brand:            [document.querySelector('.brand-name'),        t('brand')],
+    subtitle:         [document.querySelector('.header-subtitle'),   t('subtitle')],
+    hint:             [document.querySelector('.header-hint'),       t('hint')],
+    recipes:          [document.querySelector('.btn-recipes'),       t('recipes')],
+    tabletopNote:     [document.getElementById('tabletop-note'),     t('tabletopNote')],
+    lowerBadge:       [document.getElementById('lower-badge-text'),  t('lower')],
+    spiceRackLabel:   [document.getElementById('spice-rack-label'),  t('spiceRack')],
+    menuTitle:        [document.getElementById('menu-title'),        t('todayMenu')],
+    buyNote1:         [document.getElementById('buy-note-1'),        t('buy')],
+    buyNote2:         [document.getElementById('buy-note-2'),        t('list')],
+    freezerText:      [document.getElementById('freezer-text'),      t('freezer')],
+    footerText:       [document.querySelector('footer'),             t('footer')],
+    customCabText:    [document.getElementById('custom-cab-text'),   t('customCabinets')]
+  };
+  for (const [el, txt] of Object.values(map)){
+    if (!el) continue;
+    if (el === document.querySelector('.btn-recipes')){
+      el.innerHTML = el.querySelector('svg').outerHTML + ' ' + txt;
+    } else el.textContent = txt;
+  }
+  // cabinet names in hover badges
+  ['cabinet1','cabinet2','cabinet3'].forEach((z,i)=>{
+    const el = document.getElementById(`badge-${z}`);
+    if (el) el.textContent = state.labels[z] + ' · ' + t('itemsLabel', zoneCount(z));
+  });
+  document.querySelectorAll('.lang-toggle span').forEach(s=>
+    s.classList.toggle('active', s.dataset.lang === state.lang));
+}
+
+/* ==================== counts & badges ==================== */
+function zoneCount(z){ return (state.zones[z] || []).length; }
+function refreshBadges(){
+  const map = {
+    cabinet1: ['badge-count-cabinet1', zoneCount('cabinet1')],
+    cabinet2: ['badge-count-cabinet2', zoneCount('cabinet2')],
+    cabinet3: ['badge-count-cabinet3', zoneCount('cabinet3')],
+    fridge:   ['badge-count-fridge',   zoneCount('fridgeChilled') + zoneCount('fridgeFreezer')]
+  };
+  for (const [id, n] of Object.values(map)){
+    const el = document.getElementById(id);
+    if (el) el.textContent = n;
+  }
+  ['cabinet1','cabinet2','cabinet3'].forEach((z)=>{
+    const el = document.getElementById(`badge-${z}`);
+    if (el) el.textContent = state.labels[z] + ' · ' + t('itemsLabel', zoneCount(z));
+  });
+}
+
+/* ==================== modal framework ==================== */
+const overlay = document.getElementById('modal-overlay');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+let currentModal = null;
+
+function openModal(title, buildFn){
+  currentModal = buildFn;
+  modalTitle.textContent = title;
+  modalBody.innerHTML = '';
+  buildFn(modalBody);
+  overlay.classList.add('open');
+}
+function closeModal(){ overlay.classList.remove('open'); currentModal = null; }
+document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function expiryInfo(exp){
+  if (!exp) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(exp + 'T00:00:00');
+  if (isNaN(d)) return null;
+  const diff = Math.round((d - today) / 86400000);
+  return { diff, text: diff < 0 ? t('expired') : `${t('expiryLabel')} ${exp}` };
+}
+
+/* ==================== item management UI ==================== */
+function renderZoneItems(container, zoneKey, extraRow){
+  const items = state.zones[zoneKey] || [];
+  const listEl = document.createElement('div');
+  if (!items.length){
+    listEl.innerHTML = `<div class="empty-note">${t('noItems')}</div>`;
+  }
+  items.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    const ex = expiryInfo(it.exp);
+    row.innerHTML = `
+      <div class="item-name">${esc(it.name)}
+        ${ex ? `<span class="expiry ${ex.diff < 0 ? 'expired' : ''}">${ex.text}</span>` : ''}
+      </div>
+      <div class="qty-ctrl">
+        <button data-act="dec">−</button><span class="qty">${it.qty}</span><button data-act="inc">+</button>
+      </div>
+      <button class="item-del" data-act="del" title="✕">✕</button>`;
+    row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      const act = btn.dataset.act;
+      if (act === 'inc') it.qty++;
+      if (act === 'dec') it.qty = Math.max(1, it.qty - 1);
+      if (act === 'del') items.splice(idx, 1);
+      saveState(); refreshBadges();
+      currentModal && currentModal(modalBody);
+    }));
+    listEl.appendChild(row);
+    if (extraRow) extraRow(row, it, idx);
+  });
+  container.appendChild(listEl);
+
+  const form = document.createElement('div');
+  form.className = 'add-form';
+  form.innerHTML = `
+    <input class="f-name" type="text" placeholder="${t('addPlaceholder')}">
+    <input class="f-qty"  type="number" min="1" value="1" title="${t('addQty')}">
+    <input class="f-date" type="date" title="${t('addDate')}">
+    <button class="btn-wood">${t('addBtn')}</button>`;
+  form.querySelector('.btn-wood').addEventListener('click', () => {
+    const name = form.querySelector('.f-name').value.trim();
+    if (!name) { form.querySelector('.f-name').focus(); return; }
+    const qty  = Math.max(1, parseInt(form.querySelector('.f-qty').value, 10) || 1);
+    const exp  = form.querySelector('.f-date').value || null;
+    items.push({ name, qty, exp });
+    saveState(); refreshBadges();
+    currentModal && currentModal(modalBody);
+  });
+  container.appendChild(form);
+}
+
+function openZone(zoneKey, titleKey){
+  openModal(t(titleKey), body => {
+    renderZoneItems(body, zoneKey);
+  });
+}
+
+/* ==================== fridge modal ==================== */
+function openFridge(){
+  openModal(t('titleFridge'), body => {
+    [['fridgeChilled','chilled'], ['fridgeFreezer','freezerSec']].forEach(([zone, labelKey]) => {
+      const h = document.createElement('div');
+      h.className = 'modal-subhead';
+      h.textContent = t(labelKey) + ' · ' + t('itemsLabel', zoneCount(zone));
+      body.appendChild(h);
+      renderZoneItems(body, zone);
+    });
+  });
+}
+
+/* ==================== rename modal ==================== */
+function openRename(){
+  openModal(t('titleRename'), body => {
+    ['cabinet1','cabinet2','cabinet3','lower','tabletop','spicerack'].forEach(zone => {
+      const row = document.createElement('div');
+      row.className = 'rename-row';
+      row.innerHTML = `<label>${t('renameLbl', zone)}</label>
+        <input type="text" value="${esc(state.labels[zone])}" data-zone="${zone}">`;
+      row.querySelector('input').addEventListener('change', e => {
+        const v = e.target.value.trim();
+        state.labels[zone] = v || DEFAULT_LABELS[zone];
+        saveState(); refreshBadges();
+      });
+      body.appendChild(row);
+    });
+    const hint = document.createElement('div');
+    hint.className = 'empty-note';
+    hint.textContent = t('hintBuy');
+    body.appendChild(hint);
+  });
+}
+
+/* ==================== buy list modal ==================== */
+function openBuyList(){
+  openModal(t('titleBuy'), body => {
+    const hint = document.createElement('div');
+    hint.className = 'empty-note';
+    hint.textContent = t('hintBuy');
+    body.appendChild(hint);
+
+    const listEl = document.createElement('div');
+    const render = () => {
+      listEl.innerHTML = '';
+      if (!state.buyList.length){
+        listEl.innerHTML = `<div class="empty-note">${t('noItems')}</div>`;
+      }
+      state.buyList.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row' + (it.done ? ' done-item' : '');
+        row.innerHTML = `
+          <input type="checkbox" ${it.done ? 'checked' : ''} data-act="check">
+          <div class="item-name">${esc(it.name)}</div>
+          <select class="move-sel" data-act="move">
+            <option value="">${t('done')} ▾</option>
+            <option value="fridgeChilled">${t('moveToFridgeCh')}</option>
+            <option value="fridgeFreezer">${t('moveToFridgeFz')}</option>
+            <option value="cabinet1">${t('moveToCab1')}</option>
+            <option value="cabinet2">${t('moveToCab2')}</option>
+            <option value="cabinet3">${t('moveToCab3')}</option>
+            <option value="lower">${t('moveToLower')}</option>
+            <option value="tabletop">${t('moveToTable')}</option>
+          </select>
+          <button class="item-del" data-act="del">✕</button>`;
+        row.querySelector('[data-act=check]').addEventListener('change', e => {
+          it.done = e.target.checked; saveState(); render();
+        });
+        row.querySelector('.move-sel').addEventListener('change', e => {
+          const zone = e.target.value;
+          if (!zone) return;
+          (state.zones[zone] = state.zones[zone] || [])
+            .push({ name: it.name, qty: 1, exp: null });
+          state.buyList.splice(idx, 1);
+          saveState(); refreshBadges();
+          render();
+        });
+        row.querySelector('.item-del').addEventListener('click', () => {
+          state.buyList.splice(idx, 1);
+          saveState(); render();
+        });
+        listEl.appendChild(row);
+      });
+    };
+    render();
+    body.appendChild(listEl);
+
+    const form = document.createElement('div');
+    form.className = 'add-form';
+    form.innerHTML = `
+      <input class="f-name" type="text" placeholder="${t('buyPlaceholder')}">
+      <button class="btn-wood">${t('buyBtn')}</button>`;
+    form.querySelector('.btn-wood').addEventListener('click', () => {
+      const name = form.querySelector('.f-name').value.trim();
+      if (!name) { form.querySelector('.f-name').focus(); return; }
+      state.buyList.push({ name, done: false });
+      saveState(); render();
+    });
+    body.appendChild(form);
+  });
+}
+
+/* ==================== SVG click wiring ==================== */
+function svgClick(id, fn){
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', fn);
+}
+svgClick('zone-cabinet-1', () => openZone('cabinet1', 'titleCabinet1'));
+svgClick('zone-cabinet-2', () => openZone('cabinet2', 'titleCabinet2'));
+svgClick('zone-cabinet-3', () => openZone('cabinet3', 'titleCabinet3'));
+svgClick('zone-lower-doors', () => openZone('lower', 'titleLower'));
+svgClick('zone-custom-cabinets', openRename);
+svgClick('zone-fridge', openFridge);
+svgClick('zone-spice-rack', () => openZone('spicerack', 'titleSpicerack'));
+document.querySelectorAll('#lower-unit > g.interactive').forEach(g => {
+  g.addEventListener('click', () => openZone('tabletop', 'titleTabletop'));
+});
+// sticky note "Buy List" lives inside zone-fridge; give it its own handler
+(function(){
+  const sticky = document.getElementById('zone-buy-list');
+  if (!sticky) return;
+  sticky.addEventListener('click', e => {
+    e.stopPropagation();           // don't trigger the fridge zone
+    e.currentTarget.classList.remove('interactive');
+    openBuyList();
+  });
+})();
+
+/* ==================== language toggle ==================== */
+document.querySelectorAll('.lang-toggle span').forEach(s => {
+  s.addEventListener('click', () => {
+    state.lang = s.dataset.lang;
+    saveState(); applyLang(); refreshBadges();
+    if (currentModal) currentModal(modalBody);   // re-render open modal in new lang
+  });
+});
+
+/* ==================== init ==================== */
+applyLang();
+refreshBadges();
+</script>
+
+</body>
+</html>
