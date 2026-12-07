@@ -137,6 +137,7 @@
   .lang-toggle span:not(.active):hover{background:rgba(255,255,255,.12);}
 
   /* ================= SCENE ================= */
+  /* ================= SCENE ================= */
   .scene-wrap{
     padding:0;overflow:hidden;
     background:#17110b;
@@ -205,11 +206,12 @@
   }
   .item-del:hover{background:var(--terracotta-dk);}
   .add-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-  .add-form input{
+  .add-form input, .add-form select{
     padding:8px 10px;border:2px solid var(--wood-light);border-radius:9px;
     font-family:inherit;font-size:.88rem;background:#fff;color:var(--ink);
   }
-  .add-form input:focus{outline:none;border-color:var(--terracotta);}
+  .add-form select{cursor:pointer;}
+  .add-form input:focus, .add-form select:focus{outline:none;border-color:var(--terracotta);}
   .add-form .f-name{flex:1;min-width:140px;}
   .add-form .f-qty{width:64px;}
   .add-form .f-unit{width:92px;}
@@ -301,7 +303,10 @@
   /* ================= DEVICE SWITCH (auto phone / desktop) ================= */
   .ui-phone{display:none;}
   body.is-phone .ui-phone{display:block;}
-  body.is-phone .ui-desktop{display:none;}
+  /* keep the desktop scene in the layout but pushed off-screen instead of
+     display:none â€” gradients/patterns it defines must stay resolvable for
+     the phone scene (both scenes share the same def IDs) */
+  body.is-phone .ui-desktop{position:absolute;left:-99999px;top:0;width:1440px;height:900px;overflow:hidden;pointer-events:none;}
   @media (max-width: 768px) {
     .ui-phone .scene-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
     .ui-phone .scene{min-width:900px;height:auto;display:block;}
@@ -311,7 +316,7 @@
   @media (max-width: 420px) {
     .ui-phone .scene{min-width:760px;}
   }
-</style>
+  </style>
 </head>
 <body>
 
@@ -369,7 +374,7 @@
 <!-- ===================== MAIN KITCHEN SCENE ===================== -->
 <div class="ui-desktop">
 <div class="scene-wrap">
-<svg class="scene" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Kitchen illustrated dashboard">
+<svg class="scene" viewBox="-60 0 1560 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Kitchen illustrated dashboard">
 <defs>
   <!-- === wood gradients === -->
   <linearGradient id="woodFrame" x1="0" y1="0" x2="0" y2="1">
@@ -471,23 +476,23 @@
 </defs>
 
 <!-- ================= AMBIENT BACKDROP ================= -->
-<rect width="1440" height="900" fill="#17110b"/>
+<rect x="-60" y="0" width="1560" height="900" fill="#17110b"/>
 <!-- warm light pooling from ceiling lamp -->
 <ellipse cx="720" cy="330" rx="620" ry="420" fill="url(#lampGlow)"/>
 
 <!-- ================= WALL ================= -->
-<rect x="0" y="0" width="1440" height="900" fill="url(#planks)"/>
+<rect x="-60" y="0" width="1560" height="900" fill="url(#planks)"/>
 <!-- carved / woven traditional border strip -->
-<rect x="0" y="0" width="1440" height="52" fill="url(#weaveBorder)"/>
-<rect x="0" y="52" width="1440" height="7" fill="#5b3a24"/>
-<rect x="0" y="59" width="1440" height="3" fill="#e3b269"/>
+<rect x="-60" y="0" width="1560" height="52" fill="url(#weaveBorder)"/>
+<rect x="-60" y="52" width="1560" height="7" fill="#5b3a24"/>
+<rect x="-60" y="59" width="1560" height="3" fill="#e3b269"/>
 <!-- ceiling shadow -->
-<rect x="0" y="52" width="1440" height="46" fill="#2b1a0e" opacity=".18" filter="url(#soft2)"/>
+<rect x="-60" y="52" width="1560" height="46" fill="#2b1a0e" opacity=".18" filter="url(#soft2)"/>
 <!-- crown molding shadow cast on wall -->
-<rect x="0" y="62" width="1440" height="20" fill="#5b3a24" opacity=".10" filter="url(#soft2)"/>
+<rect x="-60" y="62" width="1560" height="20" fill="#5b3a24" opacity=".10" filter="url(#soft2)"/>
 
 <!-- ================= LEFT WALL: LOUVRE WINDOW (true 3D reveal, high on the wall) ================= -->
-<g class="interactive" id="zone-window" transform="translate(0,-260)">
+<g class="interactive" id="zone-window" transform="translate(-40,-260)">
   <!-- soft wall shadow around the opening -->
   <rect x="30" y="356" width="280" height="280" rx="20" fill="#2b1a0e" opacity=".35" filter="url(#soft2)"/>
 
@@ -577,7 +582,7 @@
 </g>
 
 <!-- ================= LEFT: PLATE RACK BELOW THE WINDOW (extends to the floor) ================= -->
-<g id="plate-rack">
+<g id="plate-rack" transform="translate(-40,0)">
   <!-- soft wall shadow -->
   <rect x="44" y="480" width="238" height="322" rx="14" fill="#2b1a0e" opacity=".32" filter="url(#soft2)"/>
   <!-- back panel -->
@@ -666,7 +671,7 @@
 </g>
 
 <!-- ================= LEFT: SPICE RACK (2 tiers) ================= -->
-<g class="interactive" id="zone-spice-rack" transform="translate(175,-310)">
+<g class="interactive" id="zone-spice-rack" transform="translate(165,-310)">
   <text id="spice-rack-label" x="238" y="418" font-size="15" font-weight="bold" fill="#6b4a2e" text-anchor="middle" opacity=".85">Spice Rack</text>
 
   <!-- tier 1 board -->
@@ -737,7 +742,7 @@
 </g>
 
 <!-- ================= LEFT: CHALKBOARD ================= -->
-<g class="interactive" id="zone-chalkboard" transform="translate(175,-350) scale(0.8)">
+<g class="interactive" id="zone-chalkboard" transform="translate(165,-350) scale(0.8)">
   <rect x="148" y="668" width="216" height="156" rx="10" fill="#5b3a24" opacity=".3" filter="url(#soft)"/>
   <rect x="136" y="656" width="216" height="156" rx="10" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="6"/>
   <rect x="148" y="668" width="192" height="132" rx="5" fill="#2e4436"/>
@@ -775,14 +780,14 @@
   <rect x="548" y="106" width="672" height="6" fill="#4a2e1c" opacity=".5"/>
 
   <!-- upper cabinets are generated by renderCabinets() based on user count -->
-  <g id="upper-cabs"></g>
+    <rect x="548" y="336" width="672" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
+<g id="upper-cabs"></g>
 
   <!-- open shelf between hanging cabinets and counter: 2 small jars + bowl -->
-  <rect x="548" y="336" width="672" height="12" rx="5" fill="url(#woodFrame)" stroke="#4a2e1c" stroke-width="3"/>
 </g>
 
 <!-- ================= CENTER: LOWER CABINET + COUNTERTOP ================= -->
-<g id="lower-unit">
+<g id="lower-unit" transform="translate(0,-18)">
   <!-- countertop -->
   <rect x="528" y="486" width="712" height="30" rx="8" fill="url(#counterTop)" stroke="#4a2e1c" stroke-width="4"/>
   <rect x="528" y="486" width="712" height="8" rx="4" fill="#fff" opacity=".35"/>
@@ -795,8 +800,8 @@
   <!-- 3 rattan mesh doors (lower cabinets are generated by renderCabinets()) -->
   <g id="lower-cabs"></g>
   <!-- kick board + floor shadow -->
-  <rect x="548" y="832" width="672" height="16" fill="#4a2e1c"/>
-  <ellipse cx="890" cy="856" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
+  <rect x="548" y="802" width="672" height="16" fill="#4a2e1c"/>
+  <ellipse cx="890" cy="822" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 
   <!-- ============ TABLE TOP ============ -->
   <!-- small wall-mounted box rack (1 layer) above table top:
@@ -812,6 +817,8 @@
     <rect x="39" y="430" width="7" height="50" fill="#6d452a" stroke="#4a2e1c" stroke-width="2"/>
     <!-- items are generated by renderTabletopRack() -->
     <g id="tabletop-rack-items"></g>
+    <!-- clickable hint: tap to add table-top items -->
+    <text id="tabletop-rack-hint" x="0" y="506" font-size="12" font-style="italic" fill="#6b4a2e" text-anchor="middle" opacity=".85"></text>
   </g>
 
   <!-- ============ UTENSIL DRAWER (below the table top rack) ============
@@ -862,7 +869,7 @@
 </g>
 
 <!-- ================= RIGHT: RETRO MINT FRIDGE ================= -->
-<g class="interactive" id="zone-fridge">
+<g class="interactive" id="zone-fridge" transform="translate(20,0)">
   <!-- wall shadow -->
   <rect x="1266" y="252" width="188" height="492" rx="30" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
   <!-- body -->
@@ -929,12 +936,6 @@
   <circle cx="1412" cy="250" r="20" fill="#c96f4a" stroke="#fffaf0" stroke-width="3.5"/>
   <circle cx="1407" cy="245" r="6" fill="#fff" opacity=".3"/>
   <text id="badge-count-fridge" x="1412" y="257" font-size="18" font-weight="bold" fill="#fffaf0" text-anchor="middle">4</text>
-  <!-- tomato magnet -->
-  <g>
-    <circle cx="1420" cy="418" r="13" fill="#e74c3c" stroke="#3d2b1c" stroke-width="2.5"/>
-    <path d="M1420 405 q-5 -7 0 -10 M1420 405 q5 -7 0 -10" stroke="#3d2b1c" stroke-width="2" fill="none"/>
-    <ellipse cx="1416" cy="413" rx="4" ry="5" fill="#fff" opacity=".35"/>
-  </g>
   <!-- temp display -->
   <rect x="1278" y="644" width="122" height="44" rx="9" fill="#22322a" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="1283" y="649" width="112" height="34" rx="6" fill="#0d1712"/>
@@ -949,27 +950,27 @@
 
 <!-- ================= TOP-RIGHT FLOATING PILL (near Recipes / AI Scanner header area, stays clickable) ================= -->
 <g class="interactive" id="zone-custom-cabinets">
-  <rect x="1160" y="62" width="180" height="34" rx="17" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="2.5"/>
-  <rect x="1160" y="62" width="180" height="34" rx="17" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".7"/>
-  <rect x="1164" y="65" width="172" height="13" rx="6.5" fill="#ffffff" opacity=".5"/>
-  <text id="custom-cab-text" x="1250" y="84" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">â˜°&#160; Custom Cabinets</text>
+  <rect x="1040" y="50" width="180" height="40" rx="20" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="2.5"/>
+  <rect x="1040" y="50" width="180" height="40" rx="20" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".7"/>
+  <rect x="1044" y="53" width="172" height="15" rx="7.5" fill="#ffffff" opacity=".5"/>
+  <text id="custom-cab-text" x="1130" y="76" font-size="15" font-weight="bold" fill="#5b3a24" text-anchor="middle">â˜°&#160; Custom Cabinets</text>
 </g>
 
 <!-- ================= RIGHT: HANGING LAMP ABOVE THE FRIDGE ================= -->
 <g class="interactive" id="zone-lamp">
   <!-- warm glow pooling above the fridge -->
-  <ellipse cx="1338" cy="190" rx="170" ry="120" fill="url(#lampGlow)"/>
+  <ellipse cx="1358" cy="190" rx="170" ry="120" fill="url(#lampGlow)"/>
   <!-- hanging cord -->
-  <line x1="1338" y1="0" x2="1338" y2="130" stroke="#3d2b1c" stroke-width="4"/>
+  <line x1="1358" y1="0" x2="1358" y2="130" stroke="#3d2b1c" stroke-width="4"/>
   <!-- lamp shade -->
-  <path d="M1286 176 q52 -66 104 0 q-52 26 -104 0z" fill="#5b3a24"/>
-  <path d="M1294 172 q44 -54 88 0" fill="none" stroke="#e3b269" stroke-width="3" opacity=".8"/>
+  <path d="M1306 176 q52 -66 104 0 q-52 26 -104 0z" fill="#5b3a24"/>
+  <path d="M1314 172 q44 -54 88 0" fill="none" stroke="#e3b269" stroke-width="3" opacity=".8"/>
   <!-- glowing bulb -->
-  <ellipse cx="1338" cy="182" rx="44" ry="8" fill="#ffe9b0"/>
-  <ellipse cx="1338" cy="194" rx="34" ry="6" fill="#ffd77a"/>
+  <ellipse cx="1358" cy="182" rx="44" ry="8" fill="#ffe9b0"/>
+  <ellipse cx="1358" cy="194" rx="34" ry="6" fill="#ffd77a"/>
 </g>
 
-<g class="interactive" id="zone-plant">
+<g class="interactive" id="zone-plant" transform="translate(190,0)">
   <path d="M1226 700 h64 l-9 50 q-1 6 -8 6 h-30 q-7 0 -8 -6 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="3.5"/>
   <path d="M1226 700 h64 l-3 12 h-58z" fill="#a9532f"/>
   <path d="M1250 700 q-6 -34 14 -52 M1268 700 q16 -30 26 -46" stroke="#4d6b38" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -982,20 +983,20 @@
 <!-- ================= FOREGROUND BOTTOM COUNTER ================= -->
 <g id="foreground">
   <!-- long wooden table -->
-  <rect x="0" y="806" width="1440" height="94" fill="url(#cabBody)"/>
-  <rect x="0" y="806" width="1440" height="16" rx="5" fill="url(#counterTop)" stroke="#4a2e1c" stroke-width="4"/>
-  <rect x="0" y="806" width="1440" height="5" fill="#fff" opacity=".35"/>
+  <rect x="-60" y="806" width="1560" height="94" fill="url(#cabBody)"/>
+  <rect x="-60" y="806" width="1560" height="16" rx="5" fill="url(#counterTop)" stroke="#4a2e1c" stroke-width="4"/>
+  <rect x="-60" y="806" width="1560" height="5" fill="#fff" opacity=".35"/>
   <g stroke="#6d452a" stroke-width="2" opacity=".6">
-    <line x1="0" y1="844" x2="1440" y2="844"/>
-    <line x1="0" y1="872" x2="1440" y2="872"/>
+    <line x1="-60" y1="844" x2="1500" y2="844"/>
+    <line x1="-60" y1="872" x2="1500" y2="872"/>
   </g>
   <ellipse cx="720" cy="902" rx="740" ry="26" fill="#0d0906" opacity=".55" filter="url(#soft2)"/>
 </g>
 
 <!-- ambient vignette -->
-<rect width="1440" height="900" fill="url(#vignette)" pointer-events="none"/>
+<rect x="-60" y="0" width="1560" height="900" fill="url(#vignette)" pointer-events="none"/>
 <!-- night dimming layer, toggled by the lamp switch -->
-<rect id="room-dim" width="1440" height="900" fill="#0d0906" opacity="0" pointer-events="none" style="transition:opacity .4s"/>
+<rect id="room-dim" x="-60" y="0" width="1560" height="900" fill="#0d0906" opacity="0" pointer-events="none" style="transition:opacity .4s"/>
 </svg>
 </div>
 </div><!-- /.ui-desktop -->
@@ -1124,7 +1125,7 @@
 </g>
 
 <!-- ================= LEFT WALL: LOUVRE WINDOW (true 3D reveal) ================= -->
-<g class="interactive" id="zone-window" transform="translate(-40,-250) scale(0.9)">
+<g class="interactive" id="zone-window" transform="translate(-70,-250) scale(0.9)">
   <!-- soft wall shadow around the opening -->
   <rect x="30" y="356" width="280" height="280" rx="20" fill="#2b1a0e" opacity=".35" filter="url(#soft2)"/>
 
@@ -1196,7 +1197,7 @@
 </g>
 
 <!-- ================= LEFT: SPICE RACK (2 tiers) ================= -->
-<g class="interactive" id="zone-spice-rack" transform="translate(150,-310)">
+<g class="interactive" id="zone-spice-rack" transform="translate(120,-310)">
   <text x="238" y="418" font-size="15" font-weight="bold" fill="#6b4a2e" text-anchor="middle" opacity=".85">Spice Rack</text>
 
   <!-- tier 1 board -->
@@ -1298,12 +1299,12 @@
 <rect x="530" y="360" width="700" height="6" fill="#8a5a35"/>
 <rect x="530" y="482" width="700" height="6" fill="#5b3a24" opacity=".45"/>
 
-<!-- ================= CENTER: FLOATING PILL ================= -->
+<!-- ================= TOP-RIGHT FLOATING PILL (above upper cabinets) ================= -->
 <g class="interactive" id="zone-custom-cabinets">
-  <rect x="775" y="152" width="232" height="46" rx="23" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="3"/>
-  <rect x="775" y="152" width="232" height="46" rx="23" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".7"/>
-  <rect x="779" y="156" width="224" height="18" rx="9" fill="#ffffff" opacity=".5"/>
-  <text x="891" y="181" font-size="17" font-weight="bold" fill="#5b3a24" text-anchor="middle">â˜°&#160; Custom Cabinets</text>
+  <rect x="1040" y="48" width="180" height="40" rx="20" fill="#fdf6e3" opacity=".96" stroke="#a9714b" stroke-width="2.5"/>
+  <rect x="1040" y="48" width="180" height="40" rx="20" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".7"/>
+  <rect x="1044" y="51" width="172" height="15" rx="7.5" fill="#ffffff" opacity=".5"/>
+  <text x="1130" y="74" font-size="13" font-weight="bold" fill="#5b3a24" text-anchor="middle">â˜°&#160; Custom Cabinets</text>
 </g>
 
 <!-- ================= CENTER: HANGING CABINETS ================= -->
@@ -1402,21 +1403,21 @@
     <rect x="1018" y="594" width="196" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
     <rect x="1030" y="606" width="172" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
     <rect x="1030" y="606" width="172" height="198" rx="7" fill="#3d2716" opacity=".14"/>
-    <rect x="622" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <rect x="854" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
-    <rect x="1064" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <rect x="622" y="702" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <rect x="854" y="702" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+    <rect x="1064" y="702" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
     <g class="hover-badge">
-      <rect x="780" y="822" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-      <text x="890" y="842" font-size="13" fill="#f6ecd9" text-anchor="middle">Lower Cabinets Â· dry storage</text>
+      <rect x="780" y="766" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+      <text x="890" y="786" font-size="13" fill="#f6ecd9" text-anchor="middle">Lower Cabinets Â· dry storage</text>
     </g>
   </g>
   <!-- kick board + floor shadow -->
-  <rect x="548" y="832" width="672" height="16" fill="#4a2e1c"/>
-  <ellipse cx="890" cy="856" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
+  <rect x="548" y="802" width="672" height="16" fill="#4a2e1c"/>
+  <ellipse cx="890" cy="822" rx="380" ry="14" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 </g>
 
 <!-- ================= RIGHT: RETRO MINT FRIDGE ================= -->
-<g class="interactive" id="zone-fridge">
+<g class="interactive" id="zone-fridge" transform="translate(20,0)">
   <!-- wall shadow -->
   <rect x="1266" y="252" width="188" height="492" rx="30" fill="#3d2716" opacity=".35" filter="url(#soft)"/>
   <!-- body -->
@@ -1480,12 +1481,6 @@
   <circle cx="1412" cy="250" r="20" fill="#c96f4a" stroke="#fffaf0" stroke-width="3.5"/>
   <circle cx="1407" cy="245" r="6" fill="#fff" opacity=".3"/>
   <text x="1412" y="257" font-size="18" font-weight="bold" fill="#fffaf0" text-anchor="middle">4</text>
-  <!-- tomato magnet -->
-  <g>
-    <circle cx="1420" cy="418" r="13" fill="#e74c3c" stroke="#3d2b1c" stroke-width="2.5"/>
-    <path d="M1420 405 q-5 -7 0 -10 M1420 405 q5 -7 0 -10" stroke="#3d2b1c" stroke-width="2" fill="none"/>
-    <ellipse cx="1416" cy="413" rx="4" ry="5" fill="#fff" opacity=".35"/>
-  </g>
   <!-- temp display -->
   <rect x="1278" y="644" width="122" height="44" rx="9" fill="#22322a" stroke="#4a2e1c" stroke-width="3"/>
   <rect x="1283" y="649" width="112" height="34" rx="6" fill="#0d1712"/>
@@ -1498,7 +1493,7 @@
   <ellipse cx="1338" cy="748" rx="110" ry="12" fill="#1c120a" opacity=".5" filter="url(#soft)"/>
 </g>
 
-<g class="interactive" id="zone-plant">
+<g class="interactive" id="zone-plant" transform="translate(190,0)">
   <path d="M1226 700 h64 l-9 50 q-1 6 -8 6 h-30 q-7 0 -8 -6 z" fill="#c96f4a" stroke="#4a2e1c" stroke-width="3.5"/>
   <path d="M1226 700 h64 l-3 12 h-58z" fill="#a9532f"/>
   <path d="M1250 700 q-6 -34 14 -52 M1268 700 q16 -30 26 -46" stroke="#4d6b38" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -1566,7 +1561,8 @@ const LS_KEY = 'mykitchen.v1';
 
 const DEFAULT_LABELS = {
   cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
-  lower: 'Lower Cabinets', tabletop: 'Table Top', spicerack: 'Spice Rack',
+  lower1: 'Lower 1', lower2: 'Lower 2', lower3: 'Lower 3',
+  tabletop: 'Table Top', spicerack: 'Spice Rack',
   utensils: 'Utensil Drawer',
   fridgeChilled: 'Chilled (4Â°C)', fridgeFreezer: 'Freezer (-18Â°C)'
 };
@@ -1679,6 +1675,7 @@ const I18N = {
     subtitle: 'Pengatur Dapur & Stor Digital',
     hint: 'Item disimpan secara automatik mengikut jenis storan; peti sejuk (sejuk), kabinet (kering), ruang meja (suhu bilik)',
     recipes: 'Resipi',
+    tabletopHint: 'Klik rak ni untuk tambah barang table top',
     customCabinets: 'â˜°  Ubah Suai Kabinet',
     cabinet1: 'Kabinet 1', cabinet2: 'Kabinet 2', cabinet3: 'Kabinet 3',
     lower: 'Kabinet Bawah Â· storan kering',
@@ -1705,10 +1702,10 @@ const I18N = {
       utensils:'Label Laci Peralatan'
     })[k] || k,
     buyPlaceholder: 'Barang untuk dibeliâ€¦', buyBtn: '+ Tambah',
-    moveToFridgeCh: 'Ã¢â€ â€™ Peti Sejuk (Sejuk)', moveToFridgeFz: 'Ã¢â€ â€™ Peti Sejuk (Beku)',
-    moveToCab1: 'Ã¢â€ â€™ Kabinet 1', moveToCab2: 'Ã¢â€ â€™ Kabinet 2', moveToCab3: 'Ã¢â€ â€™ Kabinet 3',
-    moveToLower: 'Ã¢â€ â€™ Kabinet Bawah', moveToTable: 'Ã¢â€ â€™ Ruang Meja',
-    moveToUtensils: 'Ã¢â€ â€™ Laci Peralatan',
+    moveToFridgeCh: 'â†’ Peti Sejuk (Sejuk)', moveToFridgeFz: 'â†’ Peti Sejuk (Beku)',
+    moveToCab1: 'â†’ Kabinet 1', moveToCab2: 'â†’ Kabinet 2', moveToCab3: 'â†’ Kabinet 3',
+    moveToLower: 'â†’ Kabinet Bawah', moveToTable: 'â†’ Ruang Meja',
+    moveToUtensils: 'â†’ Laci Peralatan',
     hintBuy: 'Tandakan selesai, padam, atau pindahkan barang terus ke stor.',
     done: 'Selesai',
     itemsLabel: (n) => n === 1 ? n + ' item' : n + ' item',
@@ -1737,11 +1734,11 @@ const I18N = {
     recipesIntro: 'Resipi dicadangkan berdasarkan bahan yang ada dalam dapur anda:',
     recipesHave: 'Ada', recipesMissing: 'Tiada',
     recipesAddMissing: '+ Tambah ke Senarai Belian',
-    recipesAdded: 'Ditambah Ã¢Å“â€œ',
+    recipesAdded: 'Ditambah âœ“',
     recipesNoMatch: 'Tambah lebih banyak bahan ke dapur untuk cadangan resipi!',
     cabUpperTitle: 'Kabinet Atas', cabLowerTitle: 'Kabinet Bawah',
     cabCountHint: 'Tambah atau buang kabinet. Item kabinet yang dibuang dipindahkan ke kabinet terakhir.',
-    cabAdd: '+ Kabinet', cabRemove: 'Ã¢Ë†â€™ Kabinet',
+    cabAdd: '+ Kabinet', cabRemove: 'âˆ’ Kabinet',
     notifBtn: 'Amaran',
     notifTitle: 'Amaran Tarikh Luput',
     notifMsgSome: (n) => n + ' barangan hampir atau telah luput!',
@@ -1759,6 +1756,7 @@ const I18N = {
     subtitle: 'Kitchen & Pantry Digital Organizer',
     hint: 'Items are auto-stored by storage type; fridge (chilled), cabinets (dry), table top (room temperature)',
     recipes: 'Recipes',
+    tabletopHint: 'Click this shelf to add table-top items',
     customCabinets: 'â˜°  Custom Cabinets',
     cabinet1: 'Cabinet 1', cabinet2: 'Cabinet 2', cabinet3: 'Cabinet 3',
     lower: 'Lower Cabinets Â· dry storage',
@@ -1785,10 +1783,10 @@ const I18N = {
       utensils:'Utensil Drawer label'
     })[k] || k,
     buyPlaceholder: 'Item to buyâ€¦', buyBtn: '+ Add',
-    moveToFridgeCh: 'Ã¢â€ â€™ Fridge (Chilled)', moveToFridgeFz: 'Ã¢â€ â€™ Fridge (Freezer)',
-    moveToCab1: 'Ã¢â€ â€™ Cabinet 1', moveToCab2: 'Ã¢â€ â€™ Cabinet 2', moveToCab3: 'Ã¢â€ â€™ Cabinet 3',
-    moveToLower: 'Ã¢â€ â€™ Lower Cabinets', moveToTable: 'Ã¢â€ â€™ Table Top',
-    moveToUtensils: 'Ã¢â€ â€™ Utensil Drawer',
+    moveToFridgeCh: 'â†’ Fridge (Chilled)', moveToFridgeFz: 'â†’ Fridge (Freezer)',
+    moveToCab1: 'â†’ Cabinet 1', moveToCab2: 'â†’ Cabinet 2', moveToCab3: 'â†’ Cabinet 3',
+    moveToLower: 'â†’ Lower Cabinets', moveToTable: 'â†’ Table Top',
+    moveToUtensils: 'â†’ Utensil Drawer',
     hintBuy: 'Check off done, delete, or move items straight into storage.',
     done: 'Done',
     itemsLabel: (n) => n === 1 ? n + ' item' : n + ' items',
@@ -1817,11 +1815,11 @@ const I18N = {
     recipesIntro: 'Recipes suggested based on the ingredients in your kitchen:',
     recipesHave: 'Have', recipesMissing: 'Missing',
     recipesAddMissing: '+ Add to Buy List',
-    recipesAdded: 'Added Ã¢Å“â€œ',
+    recipesAdded: 'Added âœ“',
     recipesNoMatch: 'Add more ingredients to the kitchen for recipe suggestions!',
     cabUpperTitle: 'Upper Cabinets', cabLowerTitle: 'Lower Cabinets',
     cabCountHint: 'Add or remove cabinets. Items from removed cabinets move to the last remaining one.',
-    cabAdd: '+ Cabinet', cabRemove: 'Ã¢Ë†â€™ Cabinet',
+    cabAdd: '+ Cabinet', cabRemove: 'âˆ’ Cabinet',
     notifBtn: 'Alerts',
     notifTitle: 'Expiry Alerts',
     notifMsgSome: (n) => n + ' item(s) are expiring soon or already expired!',
@@ -1848,7 +1846,6 @@ function applyLang(){
     subtitle:         [document.querySelector('.header-subtitle'),   t('subtitle')],
     hint:             [document.querySelector('.header-hint'),       t('hint')],
     recipes:          [document.querySelector('.btn-recipes'),       t('recipes')],
-    lowerBadge:       [document.getElementById('lower-badge-text'),  t('lower')],
     spiceRackLabel:   [document.getElementById('spice-rack-label'),  t('spiceRack')],
     menuTitle:        [document.getElementById('menu-title'),        t('todayMenu')],
     buyNote1:         [document.getElementById('buy-note-1'),        t('buy')],
@@ -1856,6 +1853,7 @@ function applyLang(){
     freezerText:      [document.getElementById('freezer-text'),      t('freezer')],
     footerText:       [document.querySelector('footer'),             t('footer')],
     customCabText:    [document.getElementById('custom-cab-text'),   t('customCabinets')],
+    tabletopHint:     [document.getElementById('tabletop-rack-hint'), t('tabletopHint')],
     scannerBtn:       [document.querySelector('.btn-scanner [data-i18n]'), t('scanner')],
     notifBtn:         [document.querySelector('.btn-notif [data-i18n]'),  t('notifBtn')]
   };  for (const [el, txt] of Object.values(map)){
@@ -1864,13 +1862,11 @@ function applyLang(){
       el.innerHTML = el.querySelector('svg').outerHTML + ' ' + txt;
     } else el.textContent = txt;
   }
-  // cabinet names in hover badges (all upper cabinets + lower)
-  cabinetZoneKeys().concat('lower').forEach(z=>{
+  // cabinet names in hover badges (upper + each separate lower cabinet)
+  cabinetZoneKeys().concat(lowerZoneKeys()).forEach(z=>{
     const el = document.getElementById(`badge-${z}`);
     if (el) el.textContent = cabLabel(z) + ' Â· ' + t('itemsLabel', zoneCount(z));
   });
-  const lowerBadge = document.getElementById('lower-badge-text');
-  if (lowerBadge) lowerBadge.textContent = t('lower');
   const utensilBadge = document.getElementById('badge-utensils');
   if (utensilBadge) utensilBadge.textContent = cabLabel('utensils') + ' Â· ' + t('itemsLabel', zoneCount('utensils'));
   document.querySelectorAll('.lang-toggle span').forEach(s=>
@@ -1885,6 +1881,7 @@ function refreshBadges(){
   renderUtensilDrawer();
   const map = { fridge: ['badge-count-fridge', zoneCount('fridgeChilled') + zoneCount('fridgeFreezer')] };
   cabinetZoneKeys().forEach(zk => { map[zk] = ['badge-count-' + zk, zoneCount(zk)]; });
+  lowerZoneKeys().forEach(zk => { map[zk] = ['badge-count-' + zk, zoneCount(zk)]; });
   map.utensils = ['badge-count-utensils', zoneCount('utensils')];
   for (const [id, n] of Object.values(map)){
     const el = document.getElementById(id);
@@ -1960,7 +1957,7 @@ function renderTabletopRack(){
               `<circle cx="${x}" cy="${y-9}" r="2" fill="${c2}"/>`
             : `<rect x="${x-8}" y="${y-20}" width="16" height="18" rx="4" fill="${c1}" stroke="#3d2b1c" stroke-width="2"/>` +
               `<rect x="${x-6}" y="${y-22}" width="12" height="5" rx="2" fill="${c2}" stroke="#3d2b1c" stroke-width="1.4"/>`) +
-        `<title>${esc(it.name)} Ãƒâ€” ${it.qty}</title>`;
+        `<title>${esc(it.name)} â€” ${it.qty}</title>`;
       while (frag.firstChild) g.appendChild(frag.firstChild);
     });
   }
@@ -2033,11 +2030,30 @@ function cabinetZoneKeys(){
   for (let i = 1; i <= state.cabCounts.upper; i++) keys.push('cabinet' + i);
   return keys;
 }
+function lowerZoneKeys(){
+  const keys = [];
+  for (let i = 1; i <= state.cabCounts.lower; i++) keys.push('lower' + i);
+  return keys;
+}
+function lowerLabel(zk){
+  return state.labels[zk] || DEFAULT_LABELS[zk] || zk;
+}
 function ensureCabinetZones(){
   for (let i = 1; i <= state.cabCounts.upper; i++){
     const zk = 'cabinet' + i;
     if (!state.zones[zk]) state.zones[zk] = [];
     if (!state.labels[zk]) state.labels[zk] = DEFAULT_LABELS.cabinet1.replace('1', i);
+  }
+  // separate lower cabinets: migrate legacy shared 'lower' zone into lower1
+  if (Array.isArray(state.zones.lower) && state.zones.lower.length && !state.zones.lower1){
+    state.zones.lower1 = state.zones.lower;
+  }
+  delete state.zones.lower;
+  delete state.labels.lower;
+  for (let i = 1; i <= state.cabCounts.lower; i++){
+    const zk = 'lower' + i;
+    if (!state.zones[zk]) state.zones[zk] = [];
+    if (!state.labels[zk]) state.labels[zk] = ('Lower ' + i);
   }
 }
 function cabLabel(zk){
@@ -2099,33 +2115,36 @@ function renderCabinets(){
         <rect x="${x + w / 2 - 50}" y="554" width="100" height="10" rx="5" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2"/>`;
       drawers.appendChild(dw);
     }
-    // doors (all wired to the shared 'lower' zone)
-    const lowerG = document.createElementNS(SVG_NS, 'g');
-    lowerG.setAttribute('class', 'interactive');
-    lowerG.id = 'zone-lower-doors';
-    let doorsHtml = '';
-    for (let i = 0; i < n; i++){
+    // doors â€” each lower cabinet is its own interactive zone (like the upper cabinets)
+    lowerZoneKeys().forEach((zk, i) => {
       const x = bandX + i * (w + gap);
-      doorsHtml += `
-        <rect x="${x}" y="594" width="${w}" height="222" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
-        <rect x="${x + 12}" y="606" width="${w - 24}" height="198" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
-        <rect x="${x + 12}" y="606" width="${w - 24}" height="198" rx="7" fill="#3d2716" opacity=".14"/>
-        <rect x="${x + w / 2 - 42}" y="688" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>`;
-    }
-    doorsHtml += `
-      <g class="hover-badge">
-        <rect x="780" y="822" width="220" height="30" rx="15" fill="#3d2716" opacity=".92"/>
-        <text id="lower-badge-text" x="890" y="842" font-size="13" fill="#f6ecd9" text-anchor="middle"></text>
-      </g>`;
-    lowerG.innerHTML = doorsHtml;
-    lowers.appendChild(lowerG);
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', 'interactive');
+      g.id = 'zone-lower-' + (i + 1);
+      const cx = x + w / 2;
+      g.innerHTML = `
+        <rect x="${x}" y="608" width="${w}" height="180" rx="10" fill="url(#cabDoor)" stroke="#4a2e1c" stroke-width="4"/>
+        <rect x="${x + 12}" y="620" width="${w - 24}" height="156" rx="7" fill="url(#rattan)" stroke="#6d452a" stroke-width="3"/>
+        <rect x="${x + 12}" y="620" width="${w - 24}" height="156" rx="7" fill="#3d2716" opacity=".14"/>
+        <rect x="${cx - 42}" y="702" width="84" height="17" rx="8" fill="url(#chrome)" stroke="#3d2b1c" stroke-width="2.5"/>
+        <circle cx="${x + w - 20}" cy="622" r="16" fill="#c96f4a" stroke="#fffaf0" stroke-width="3"/>
+        <circle cx="${x + w - 24}" cy="618" r="4.5" fill="#fff" opacity=".35"/>
+        <text id="badge-count-${zk}" x="${x + w - 20}" y="628" font-size="14" font-weight="bold" fill="#fffaf0" text-anchor="middle">0</text>
+        <g class="hover-badge">
+          <rect x="${cx - 70}" y="758" width="140" height="30" rx="15" fill="#3d2716" opacity=".92"/>
+          <text id="badge-${zk}" x="${cx}" y="778" font-size="13" fill="#f6ecd9" text-anchor="middle"></text>
+        </g>`;
+      lowers.appendChild(g);
+    });
   }
 
   // re-wire clicks for the freshly created zones
   cabinetZoneKeys().forEach((zk, i) => {
     svgClick('zone-cabinet-' + (i + 1), () => openZone(zk, 'titleCabinet' + (i + 1)));
   });
-  svgClick('zone-lower-doors', () => openZone('lower', 'titleLower'));
+  lowerZoneKeys().forEach((zk, i) => {
+    svgClick('zone-lower-' + (i + 1), () => openZone(zk, 'titleLower' + (i + 1)));
+  });
   refreshBadges();
 }
 
@@ -2155,7 +2174,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 
 function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 /* re-run the current modal builder with a CLEAN body â€” without this,
-   every +/Ã¢Ë†â€™/âœ• click appended a duplicate copy of the list & form */
+   every +/âˆ’/âœ• click appended a duplicate copy of the list & form */
 function rerenderModal(){
   modalBody.innerHTML = '';
   if (currentModal) currentModal(modalBody);
@@ -2175,7 +2194,7 @@ function expiryInfo(exp){
    value = unit code understood by kitchen_units.js (KU) when present;
    grouped via optgroup label. {dim:'count'} items behave like before. */
 const UNIT_LIST = [
-  { value:'pcs',      en:'pcs (pieces)',       bm:'pcs (biji)' },
+  { value:'pcs',      en:'pieces',             bm:'biji' },
   { value:'pack',     en:'pack',               bm:'pakej' },
   { value:'tin',      en:'tin / can',          bm:'tin' },
   { value:'bottle',   en:'bottle',             bm:'botol' },
@@ -2231,7 +2250,7 @@ function renderZoneItems(container, zoneKey, extraRow){
         ${ex ? `<span class="expiry ${ex.diff < 0 ? 'expired' : ''}">${ex.text}</span>` : ''}
       </div>
       <div class="qty-ctrl">
-        <button data-act="dec">Ã¢Ë†â€™</button><span class="qty">${esc(String(it.qty) + unitSuffix(it))}</span><button data-act="inc">+</button>
+        <button data-act="dec">âˆ’</button><span class="qty">${esc(String(it.qty) + unitSuffix(it))}</span><button data-act="inc">+</button>
       </div>
       <button class="item-del" data-act="del" title="âœ•">âœ•</button>`;
     row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
@@ -2268,7 +2287,7 @@ function renderZoneItems(container, zoneKey, extraRow){
     if (!name) { form.querySelector('.f-name').focus(); return; }
     const { qty, unit } = readQtyUnit();
     const exp  = form.querySelector('.f-date').value || null;
-    /* BMÃ¢â€ â€EN duplicate guard: "Ayam" merges into existing "Chicken", etc.
+    /* BMâ†”EN duplicate guard: "Ayam" merges into existing "Chicken", etc.
        Same-name items with a compatible unit merge by converted quantity
        (0.5 kg + 500 g -> 1 kg); incompatible units stack as separate qty. */
     const dup = findExistingItem(name);
@@ -2287,7 +2306,11 @@ function renderZoneItems(container, zoneKey, extraRow){
 }
 
 function openZone(zoneKey, titleKey){
-  openModal(t(titleKey), body => {
+  // show the cabinet's own name (renamed label wins, fallback to i18n title)
+  let title = t(titleKey);
+  const label = state.labels && state.labels[zoneKey];
+  if (label) title = label;
+  openModal(title, body => {
     renderZoneItems(body, zoneKey);
   });
 }
@@ -2362,8 +2385,11 @@ function openRename(){
     body.appendChild(hint);
 
     /* --- rename labels (existing feature, unchanged) --- */
-    ['cabinet1','cabinet2','cabinet3','cabinet4','lower','tabletop','spicerack','utensils'].forEach(zone => {
-      if (zone.startsWith('cabinet') && zone !== 'lower'){
+    const renameZones = ['cabinet1','cabinet2','cabinet3','cabinet4'];
+    for (let i = 1; i <= state.cabCounts.lower; i++) renameZones.push('lower' + i);
+    renameZones.push('tabletop','spicerack','utensils');
+    renameZones.forEach(zone => {
+      if (zone.startsWith('cabinet')){
         const i = parseInt(zone.replace('cabinet',''), 10);
         if (i > state.cabCounts.upper) return;
       }
@@ -2402,10 +2428,10 @@ function openBuyList(){
           <input type="checkbox" ${it.done ? 'checked' : ''} data-act="check">
           <div class="item-name">${esc(it.name)}</div>
           <select class="move-sel" data-act="move">
-            <option value="">${t('done')} Ã¢â€“Â¾</option>
+            <option value="">${t('done')} â–¼</option>
             <option value="fridgeChilled">${t('moveToFridgeCh')}</option>
             <option value="fridgeFreezer">${t('moveToFridgeFz')}</option>
-            ${cabinetZoneKeys().map(zk => `<option value="${zk}">Ã¢â€ â€™ ${esc(cabLabel(zk))}</option>`).join('')}
+            ${cabinetZoneKeys().map(zk => `<option value="${zk}">â†’ ${esc(cabLabel(zk))}</option>`).join('')}
             <option value="lower">${t('moveToLower')}</option>
             <option value="tabletop">${t('moveToTable')}</option>
             <option value="utensils">${t('moveToUtensils')}</option>
@@ -2417,7 +2443,7 @@ function openBuyList(){
         row.querySelector('.move-sel').addEventListener('change', e => {
           const zone = e.target.value;
           if (!zone) return;
-          /* BMÃ¢â€ â€EN duplicate guard: merge into an existing matching item */
+          /* BMâ†”EN duplicate guard: merge into an existing matching item */
           const dup = findExistingItem(it.name);
           if (dup){
             dup.item.qty += 1;
@@ -2447,7 +2473,7 @@ function openBuyList(){
     form.querySelector('.btn-wood').addEventListener('click', () => {
       const name = form.querySelector('.f-name').value.trim();
       if (!name) { form.querySelector('.f-name').focus(); return; }
-      /* BMÃ¢â€ â€EN duplicate guard: "Gula" won't be added when "Sugar" is listed */
+      /* BMâ†”EN duplicate guard: "Gula" won't be added when "Sugar" is listed */
       const canon = canonicalItemName(name);
       const dup = state.buyList.find(b => canonicalItemName(b.name) === canon);
       if (dup){ dup.done = false; }
@@ -2522,7 +2548,7 @@ function syncBuyListToShared(){
 window.addEventListener('kitchen-buy-list-updated', () => {
   try{
     const shared = JSON.parse(localStorage.getItem('kitchen_buy_list_fridge') || '[]');
-    /* BMÃ¢â€ â€EN duplicate guard: incoming items matching an existing entry
+    /* BMâ†”EN duplicate guard: incoming items matching an existing entry
        (same food, different language) are dropped, not duplicated */
     const list = [];
     shared.filter(it => it && it.name).forEach(it => {
@@ -2569,7 +2595,7 @@ function pullInventoryFromRecipeApp(){
       state.zones[zone] = [];
       items.forEach(it => {
         const nm = it.name || '?';
-        /* BMÃ¢â€ â€EN duplicate guard: a synced item that matches existing stock
+        /* BMâ†”EN duplicate guard: a synced item that matches existing stock
            under another name ("Ayam" vs "Chicken") merges qty instead */
         const canon = canonicalItemName(nm);
         const dup = state.zones[zone].find(x => canonicalItemName(x.name) === canon);
@@ -2643,7 +2669,7 @@ function svgClick(id, fn){
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', fn);
 }
-svgClick('zone-lower-doors', () => openZone('lower', 'titleLower'));
+/* lower cabinet doors are wired per-zone inside renderCabinets() */
 svgClick('zone-custom-cabinets', openRename);
 svgClick('zone-lamp', toggleLamp);
 svgClick('zone-fridge', openFridge);
@@ -2666,10 +2692,10 @@ document.querySelectorAll('#lower-unit > g.interactive:not(#utensil-drawer)').fo
 
 /* ==================== AI Kitchen Scanner ==================== */
 const SCAN_ZONES = [
-  { zone: 'fridgeChilled', icon: 'Ã¢Ââ€žÃ¯Â¸Â' },
-  ...cabinetZoneKeys().map(zk => ({ zone: zk, icon: 'Ã°Å¸Â«â„¢' })),
-  { zone: 'lower',         icon: 'Ã°Å¸â€”â€žÃ¯Â¸Â' },
-  { zone: 'tabletop',      icon: 'Ã°Å¸ÂÂ½Ã¯Â¸Â' }
+  { zone: 'fridgeChilled', icon: 'â„Ã¯Â¸Â' },
+  ...cabinetZoneKeys().map(zk => ({ zone: zk, icon: 'ðŸ§¾' })),
+  ...lowerZoneKeys().map(zk => ({ zone: zk, icon: 'ðŸ—‚ï¸' })),
+  { zone: 'tabletop',      icon: 'ðŸ§¾' }
 ];
 
 /* tiny keyword "AI": maps detected names to a storage zone */
@@ -2684,13 +2710,13 @@ function scanSuggestZone(name){
   for (const r of SCAN_RULES){
     if (r.words.some(w => n.includes(w))) return r.zone;
   }
-  return 'lower'; // default: dry storage
+  return 'lower1'; // default: dry storage (first lower cabinet)
 }
 
-/* ==================== BM Ã¢â€ â€ EN duplicate detection ====================
+/* ==================== BM â†” EN duplicate detection ====================
    The same ingredient typed in Malay must not duplicate the English
    entry (e.g. "Ayam" vs "Chicken"). canonicalItemName() strips pack
-   sizes / qualifiers, singularises, then maps known BMÃ¢â€ â€EN pairs to a
+   sizes / qualifiers, singularises, then maps known BMâ†”EN pairs to a
    single canonical English name. */
 const SAME_ITEM_MAP = {
   'chicken':       ['ayam'],
@@ -2833,8 +2859,8 @@ function openScanner(){
     /* --- mode picker --- */
     const modes = document.createElement('div');
     modes.className = 'scan-mode-row';
-    [['food','Ã°Å¸â€œÂ·', t('scanModeFood'), t('scanModeFoodDesc')],
-     ['receipt','Ã°Å¸Â§Â¾', t('scanModeReceipt'), t('scanModeReceiptDesc')]].forEach(([key, icon, label, desc]) => {
+    [['food','ðŸ“·', t('scanModeFood'), t('scanModeFoodDesc')],
+     ['receipt','ðŸ§¾', t('scanModeReceipt'), t('scanModeReceiptDesc')]].forEach(([key, icon, label, desc]) => {
       const b = document.createElement('div');
       b.className = 'scan-mode' + (scanMode === key ? ' active' : '');
       b.innerHTML = `<span class="scan-mode-icon">${icon}</span>${label}<span class="scan-mode-desc">${desc}</span>`;
@@ -2891,7 +2917,7 @@ function openScanner(){
     camBtnRow.className = 'scan-btn-row';
     const camBtn = document.createElement('button');
     camBtn.className = 'btn-wood';
-    camBtn.textContent = 'Ã°Å¸Å½Â¥ ' + t('scanCamera');
+    camBtn.textContent = 'ðŸŽ¥ ' + t('scanCamera');
     camBtnRow.appendChild(camBtn);
     body.appendChild(camBtnRow);
 
@@ -2954,7 +2980,7 @@ function openScanner(){
         snapRow.style.cssText = 'position:absolute;left:0;right:0;bottom:10px;justify-content:center;';
         const snap = document.createElement('button');
         snap.className = 'btn-wood';
-        snap.textContent = 'Ã°Å¸â€œÂ¸ ' + t('scanSnap');
+        snap.textContent = 'ðŸ“¸ ' + t('scanSnap');
         snap.addEventListener('click', snapAndScan);
         const close = document.createElement('button');
         close.className = 'btn-wood';
@@ -2964,7 +2990,7 @@ function openScanner(){
         camPanel.appendChild(snapRow);
       } catch(err){
         camStream = null;
-        camPanel.innerHTML = `<div class="cam-error">Ã¢Å¡Â Ã¯Â¸Â ${t('scanCamFail')}</div>`;
+        camPanel.innerHTML = `<div class="cam-error">âš ï¸ ${t('scanCamFail')}</div>`;
         setTimeout(stopCam, 2500);
       }
     });
@@ -2978,7 +3004,7 @@ function openScanner(){
     demoRow.className = 'add-form';
     const demoBtn = document.createElement('button');
     demoBtn.className = 'btn-wood';
-    demoBtn.textContent = 'Ã¢Å“Â¨ ' + t('scanDemoBtn');
+    demoBtn.textContent = 'âœ¨ ' + t('scanDemoBtn');
     demoBtn.addEventListener('click', () => {
       preview.style.display = 'none';
       runScanProgress(() => {
@@ -3032,17 +3058,17 @@ function openScanner(){
       rescanBtn.addEventListener('click', () => { found = null; currentModal(modalBody); });
       const saveBtn = document.createElement('button');
       saveBtn.className = 'btn-wood';
-      saveBtn.textContent = 'Ã¢Å“â€¦ ' + t('scanSaveAll');
+      saveBtn.textContent = 'âœ… ' + t('scanSaveAll');
       saveBtn.addEventListener('click', () => {
         found.forEach(it => {
           const nm = it.name.trim() || 'Item';
           const qty = Math.max(1, it.qty | 0);
-          /* BMÃ¢â€ â€EN duplicate guard: merge scanned items into existing stock */
+          /* BMâ†”EN duplicate guard: merge scanned items into existing stock */
           const dup = findExistingItem(nm);
           if (dup){
             mergeQuantities(dup.item, qty, it.unit || '');
           } else {
-            const zone = SCAN_ZONES.some(z => z.zone === it.zone) ? it.zone : 'lower';
+            const zone = SCAN_ZONES.some(z => z.zone === it.zone) ? it.zone : 'lower1';
             (state.zones[zone] = state.zones[zone] || [])
               .push({ name: nm, qty, unit: it.unit || '', exp: null });
           }
@@ -3964,7 +3990,7 @@ function renderNotifOverlay(){
   msg.textContent = items.length ? t('notifMsgSome', items.length) : t('notifMsgNone');
   rows.innerHTML = '';
   if (!items.length){
-    rows.innerHTML = '<div class="notif-empty">Ã¢Å“â€œ ' + t('notifMsgNone') + '</div>';
+    rows.innerHTML = '<div class="notif-empty">âœ“ ' + t('notifMsgNone') + '</div>';
     return;
   }
   items.forEach(it => {
@@ -4028,5 +4054,13 @@ setInterval(applyWindowSky, 10 * 60 * 1000);
   if (__mq.addEventListener) __mq.addEventListener('change', applyDevice);
   else __mq.addListener(applyDevice);
 </script>
+
+<script>
+  
+<script>
+
+
+<script>
+
 </body>
 </html>
