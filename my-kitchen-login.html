@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Kitchen ✿</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    min-height: 100vh;
+    /* woody wall: warm cream top fading into wooden planks */
+    background:
+      linear-gradient(180deg, rgba(255, 240, 220, 0.9) 0%, rgba(250, 227, 198, 0.9) 55%, rgba(221, 186, 148, 0.95) 100%),
+      repeating-linear-gradient(0deg, #E3B992 0px, #E3B992 22px, #D9AC82 22px, #D9AC82 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 96px 16px 48px;
+    position: relative;
+  }
+
+  /* ===== bubbly bubbles naik perlahan ===== */
+  .bubble {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50%;
+    opacity: 0.55;
+    animation: floatUp 13s ease-in infinite;
+    pointer-events: none;
+  }
+  .bubble::after {
+    /* kilauan kecil atas bubble */
+    content: "";
+    position: absolute;
+    top: 14%; left: 18%;
+    width: 26%; height: 20%;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    transform: rotate(-20deg);
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+    10%  { opacity: 0.55; }
+    50%  { transform: translateY(-55vh) scale(1); }
+    100% { transform: translateY(-112vh) scale(0.9); opacity: 0; }
+  }
+
+  /* ===== emoji makanan bergoyang ===== */
+  .food {
+    position: absolute;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    animation: wiggle 3s ease-in-out infinite;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(90, 55, 30, 0.25));
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-8deg) translateY(0); }
+    50%      { transform: rotate(8deg) translateY(-10px); }
+  }
+
+  /* ===== papan tanda kayu ===== */
+  .board {
+    position: relative;
+    z-index: 5;
+    width: min(480px, 94vw);
+    text-align: center;
+    padding: clamp(30px, 6vw, 50px) clamp(20px, 5vw, 42px) clamp(28px, 5vw, 44px);
+    margin-top: 78px; /* ruang untuk tali gantung */
+    background:
+      repeating-linear-gradient(90deg,
+        #A9744A 0px, #A9744A 84px,
+        #9E6B42 84px, #9E6B42 88px,
+        #B07E52 88px, #B07E52 172px,
+        #98653E 172px, #98653E 176px);
+    border-radius: 26px;
+    border: 6px solid #7C5233;
+    box-shadow:
+      0 20px 44px rgba(74, 44, 24, 0.4),
+      inset 0 2px 0 rgba(255, 231, 199, 0.3),
+      inset 0 -6px 12px rgba(58, 33, 17, 0.3);
+    animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0.75) translateY(30px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* wood grain overlay */
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: repeating-linear-gradient(178deg, transparent 0 28px, rgba(60, 34, 16, 0.12) 28px 31px);
+    pointer-events: none;
+  }
+
+  /* tali gantung + hook */
+  .rope {
+    position: absolute;
+    top: -62px;
+    width: 6px;
+    height: 64px;
+    background: repeating-linear-gradient(65deg, #C49A6C 0 4px, #A87E50 4px 8px);
+    border-radius: 4px;
+    z-index: -1;
+  }
+  .rope.left  { left: 20%;  transform: rotate(10deg); }
+  .rope.right { right: 20%; transform: rotate(-10deg); }
+
+  /* paku */
+  .nail {
+    position: absolute;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #F2E4CD, #8A7B66);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    top: 15px;
+  }
+  .nail.l { left: 18px; } .nail.r { right: 18px; }
+
+  .board > :not(.rope):not(.hook):not(.nail):not(.sparkle) { position: relative; }
+
+  /* ===== kandungan ===== */
+  .chef {
+    font-size: clamp(3rem, 8vw, 4.4rem);
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(58, 33, 17, 0.35));
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-13px) rotate(4deg); }
+  }
+
+  .hello {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+    font-weight: 700;
+    color: #FFE1B0;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    text-shadow: 0 2px 3px rgba(58, 33, 17, 0.5);
+  }
+
+  h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.2rem, 7vw, 3.3rem);
+    font-weight: 800;
+    color: #FFF3E0;
+    line-height: 1.1;
+    margin: 8px 0 12px;
+    text-shadow: 0 3px 5px rgba(58, 33, 17, 0.55);
+  }
+  h1 span {
+    color: #FFB470;
+    display: inline-block;
+    animation: squish 2.5s ease-in-out infinite;
+  }
+  @keyframes squish {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.07) rotate(-1.5deg); }
+  }
+
+  .tagline {
+    color: #F6DCBC;
+    font-size: clamp(0.88rem, 2.5vw, 1rem);
+    font-weight: 600;
+    margin-bottom: 28px;
+    text-shadow: 0 2px 3px rgba(58, 33, 17, 0.45);
+  }
+
+  /* ===== butang bubbly warna madu ===== */
+  .enter-btn {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.05rem, 3vw, 1.3rem);
+    font-weight: 700;
+    color: #5B3A21;
+    background: linear-gradient(180deg, #FFDA9E 0%, #F7B96E 100%);
+    border: 3px solid #6B4429;
+    box-shadow:
+      0 8px 20px rgba(58, 33, 17, 0.45),
+      inset 0 3px 0 rgba(255, 248, 228, 0.8),
+      inset 0 -4px 0 rgba(190, 120, 55, 0.5);
+    cursor: pointer;
+    padding: clamp(12px, 2.5vw, 16px) clamp(30px, 7vw, 46px);
+    border-radius: 999px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+  .enter-btn:hover {
+    animation-play-state: paused;
+    transform: translateY(-4px) scale(1.08);
+    box-shadow:
+      0 14px 28px rgba(58, 33, 17, 0.55),
+      inset 0 3px 0 rgba(255, 248, 228, 0.8),
+      inset 0 -4px 0 rgba(190, 120, 55, 0.5);
+  }
+  .enter-btn:active { transform: scale(0.95); }
+
+  .hint {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: #E8C9A0;
+    font-weight: 600;
+    text-shadow: 0 2px 3px rgba(58, 33, 17, 0.4);
+  }
+
+  /* rak kayu dengan balang comel */
+  .shelf {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 6px double #6B4429;
+    display: flex;
+    justify-content: center;
+    gap: clamp(10px, 3vw, 18px);
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+  }
+  .shelf span { display: inline-block; animation: wiggle 3s ease-in-out infinite; }
+  .shelf span:nth-child(2) { animation-delay: 0.4s; }
+  .shelf span:nth-child(3) { animation-delay: 0.8s; }
+  .shelf span:nth-child(4) { animation-delay: 1.2s; }
+
+  .sparkle {
+    position: absolute;
+    animation: twinkle 2s ease-in-out infinite;
+    pointer-events: none;
+    font-size: 1.2rem;
+  }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.35; }
+    50%      { transform: scale(1.25) rotate(20deg); opacity: 1; }
+  }
+
+  /* ===== desktop: skala besar supaya penuh skrin lebar ===== */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    body { padding: 110px 24px 56px; }
+
+    .board {
+      width: min(660px, 90vw);
+      border-radius: 32px;
+      border-width: 8px;
+      margin-top: 92px;
+    }
+    .board::before { border-radius: 24px; }
+    .rope { top: -74px; height: 76px; width: 7px; }
+    .nail { width: 14px; height: 14px; top: 18px; }
+    .nail.l { left: 24px; } .nail.r { right: 24px; }
+
+    .chef { font-size: 4.6rem; }
+    .hello { font-size: 1.15rem; letter-spacing: 5px; margin-top: 4px; }
+    h1 { font-size: 3.8rem; margin: 8px 0 12px; }
+    .tagline { font-size: 1.1rem; margin-bottom: 26px; }
+
+    .enter-btn {
+      font-size: 1.45rem;
+      padding: 16px 56px;
+      border-width: 4px;
+    }
+    .hint { font-size: 0.95rem; margin-top: 14px; }
+
+    .shelf {
+      margin-top: 22px;
+      padding-top: 16px;
+      gap: 26px;
+      font-size: 2rem;
+    }
+
+    .food { font-size: 3.2rem; }
+    .sparkle { font-size: 1.6rem; }
+
+    .bubble { opacity: 0.6; }
+  }
+
+  /* skrin sangat lebar: potong sedikit supaya tak terlalu gergasi */
+  @media (min-width: 1600px) {
+    .board { width: min(720px, 74vw); }
+    h1 { font-size: 4.8rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- bubbly bubbles -->
+  <div class="bubble" style="left:6%;  width:56px; height:56px; background:radial-gradient(circle at 35% 30%, #FFD9E4, #FFB3CB); animation-duration:11s;"></div>
+  <div class="bubble" style="left:20%; width:32px; height:32px; background:radial-gradient(circle at 35% 30%, #D7F2E6, #AEE3CE); animation-duration:14s; animation-delay:2s;"></div>
+  <div class="bubble" style="left:37%; width:44px; height:44px; background:radial-gradient(circle at 35% 30%, #FFF3CF, #FFE19E); animation-duration:12s; animation-delay:5s;"></div>
+  <div class="bubble" style="left:56%; width:66px; height:66px; background:radial-gradient(circle at 35% 30%, #FFE3CF, #FFC6A4); animation-duration:16s; animation-delay:1s;"></div>
+  <div class="bubble" style="left:73%; width:36px; height:36px; background:radial-gradient(circle at 35% 30%, #DDEBFA, #B9D4F0); animation-duration:13s; animation-delay:3s;"></div>
+  <div class="bubble" style="left:89%; width:50px; height:50px; background:radial-gradient(circle at 35% 30%, #FFD9E4, #FFB3CB); animation-duration:15s; animation-delay:6s;"></div>
+
+  <!-- kawan-kawan makanan -->
+  <div class="food" style="top:13%; left:7%;">🍓</div>
+  <div class="food" style="top:17%; right:7%; animation-delay:0.6s;">🍳</div>
+  <div class="food" style="bottom:17%; left:5%; animation-delay:1.2s;">🥕</div>
+  <div class="food" style="bottom:12%; right:9%; animation-delay:0.3s;">🍰</div>
+  <div class="food" style="top:52%; left:3%; animation-delay:1.8s;">🥘</div>
+  <div class="food" style="top:45%; right:3%; animation-delay:0.9s;">🧁</div>
+
+  <div class="board">
+    <div class="rope left"></div>
+    <div class="rope right"></div>
+    <div class="nail l"></div>
+    <div class="nail r"></div>
+
+    <div class="sparkle" style="top:18px; left:30px; color:#FFE08A;">✦</div>
+    <div class="sparkle" style="top:52px; right:34px; animation-delay:0.7s; color:#FF9EB5;">✦</div>
+    <div class="sparkle" style="bottom:70px; left:44px; animation-delay:1.4s; color:#A8E6CF;">✦</div>
+
+    <div class="chef">👩‍🍳</div>
+    <div class="hello">✿ Selamat Datang ✿</div>
+    <h1>My <span>Kitchen</span> 🍪</h1>
+    <p class="tagline">Dapur kayu hangat penuh resepi comel & bau roti segar~ (´｡• ᵕ •｡`)</p>
+
+    <button class="enter-btn" onclick="enterKitchen()">Jom Masuk! 🍳</button>
+    <p class="hint">tekan butang untuk mula memasak hehe</p>
+
+    <div class="shelf">
+      <span>🍯</span><span>🫙</span><span>🥖</span><span>🧺</span>
+    </div>
+  </div>
+
+<script>
+  function enterKitchen() {
+    // tukar dengan URL homepage sebenar anda, cth: window.location.href = '/home.html';
+    alert('Selamat datang ke dapur! 🍲✨');
+  }
+</script>
+</body>
+</html>
