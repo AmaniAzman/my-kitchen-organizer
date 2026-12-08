@@ -2448,7 +2448,8 @@ document.querySelectorAll('#lower-unit > g.interactive:not(#utensil-drawer)').fo
 
 /* ==================== AI Kitchen Scanner ==================== */
 const SCAN_ZONES = [
-  { zone: 'fridgeChilled', icon: '❄ï¸' },
+  { zone: 'fridgeFreezer', icon: '❄️' },
+  { zone: 'fridgeChilled', icon: '❄️' },
   ...cabinetZoneKeys().map(zk => ({ zone: zk, icon: '🧾' })),
   ...lowerZoneKeys().map(zk => ({ zone: zk, icon: '🗂️' })),
   { zone: 'tabletop',      icon: '🧾' }
@@ -2884,6 +2885,17 @@ function loadScript(src){
     s.onerror = () => reject(new Error('Failed to load ' + src));
     document.head.appendChild(s);
   });
+}
+
+/* Tesseract.js OCR worker for receipt scanning — lazy-loaded from CDN */
+async function getTesseractWorker(){
+  if (_tesseractWorker) return _tesseractWorker;
+  if (typeof Tesseract === 'undefined'){
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  }
+  if (typeof Tesseract === 'undefined') throw new Error('OCR library failed to load');
+  _tesseractWorker = await Tesseract.createWorker('eng');
+  return _tesseractWorker;
 }
 
 async function getCocoModel(){
