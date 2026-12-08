@@ -2354,17 +2354,11 @@ function pullInventoryFromRecipeApp(){
 function openRecipes(){
   syncInventoryForRecipeApp();
   modalOnClose = pullInventoryFromRecipeApp;
-  const isPhone = (typeof detectDevice === 'function' && detectDevice() === 'phone');
   openModal(t('recipesTitle'), body => {
     const frame = document.createElement('iframe');
     frame.src = RECIPE_APP_URL;
     frame.title = t('recipesTitle');
-    if (isPhone){
-      /* phone: compact iframe, scaled down so recipe UI looks smaller */
-      frame.style.cssText = 'width:118%;height:min(78vh,660px);border:0;border-radius:12px;background:#f6f4ef;display:block;transform:scale(0.85);transform-origin:top left;';
-    } else {
-      frame.style.cssText = 'width:100%;height:min(72vh,680px);border:0;border-radius:12px;background:#f6f4ef;display:block;';
-    }
+    frame.style.cssText = 'width:100%;height:min(72vh,680px);border:0;border-radius:12px;background:#f6f4ef;display:block;';
     body.appendChild(frame);
   });
 }
