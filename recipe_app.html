@@ -51,6 +51,21 @@
     padding:10px 20px;border-radius:16px;font-size:.85rem;font-weight:700;display:none;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.3);max-width:90vw;text-align:center;}
   .shop-item{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e7e5e4;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:.85rem;font-weight:700;}
   .src-dot{width:8px;height:8px;border-radius:999px;display:inline-block;}
+
+/* ================= PHONE HEADER (phone only — desktop untouched) ================= */
+@media (max-width: 640px){
+  header .max-w-5xl{flex-wrap:wrap;row-gap:8px;}
+  /* row 1: icon + My Recipes + description inline beside it */
+  header h1[data-i18n="appTitle"]{font-size:1rem;display:inline-block;}
+  header p[data-i18n="appSubtitle"]{
+    display:inline-block;margin-top:0;margin-left:6px;
+    font-size:9px;line-height:1.2;vertical-align:middle;
+    max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  header .w-10.h-10{width:34px;height:34px;border-radius:14px;}
+  /* row 2: Add Recipe + BM/EN full-width row, right-aligned */
+  header .flex.items-center.gap-2{width:100%;justify-content:flex-end;}
+}
 </style>
 </head>
 <body class="min-h-screen pb-16">
